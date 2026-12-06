@@ -218,6 +218,28 @@ export function DayTab({ onCopy }) {
               </ul>
             )}
 
+            {/* Quick Action Links (Calendar reminder / Official WEB booking) */}
+            {stop.quickLinks && stop.quickLinks.length > 0 && (
+              <div className="mt-2.5 space-y-2">
+                {stop.quickLinks.map((ql) => (
+                  <a
+                    key={ql.url}
+                    href={ql.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`w-full flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-[13.5px] font-bold text-white transition active:scale-[0.98] ${
+                      ql.style === 'emerald'
+                        ? 'bg-emerald-600 hover:bg-emerald-700'
+                        : 'bg-indigo-600 hover:bg-indigo-700'
+                    }`}
+                  >
+                    <ExternalLink className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{ql.label}</span>
+                  </a>
+                ))}
+              </div>
+            )}
+
             {/* Main 2 Action Buttons */}
             <PlaceActions jpName={stop.jpName} onCopy={onCopy} />
 
