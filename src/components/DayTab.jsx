@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Clock, Sparkles, Copy, ExternalLink, Utensils, Award, Compass, ShoppingBag } from 'lucide-react';
+import { Clock, Sparkles, Copy, ExternalLink, Utensils, Award } from 'lucide-react';
 import { DAYS } from '../data/tripData';
 import { PlaceActions } from './PlaceActions';
 import { DayRouteMap } from './DayRouteMap';
 
-const MODE_STORAGE_KEY = 'okayama_2027_non_shopping_mode_v1';
+const SLOT_CHOICES_KEY = 'okayama_2027_slot_choices_v1';
 
 const CATEGORY_STYLES = {
   '숙소·교통': 'bg-slate-100 text-slate-700',
@@ -15,39 +15,49 @@ const CATEGORY_STYLES = {
 
 export function DayTab({ onCopy }) {
   const [selectedDay, setSelectedDay] = useState(1);
-  const [nonShoppingMode, setNonShoppingMode] = useState(() => {
+  const [slotChoices, setSlotChoices] = useState(() => {
     try {
-      return localStorage.getItem(MODE_STORAGE_KEY) === 'true';
+      const saved = localStorage.getItem(SLOT_CHOICES_KEY);
+      if (saved) return JSON.parse(saved);
     } catch {
-      return false;
+      // ignore
     }
+    return {};
   });
 
   useEffect(() => {
     try {
-      localStorage.setItem(MODE_STORAGE_KEY, String(nonShoppingMode));
+      localStorage.setItem(SLOT_CHOICES_KEY, JSON.stringify(slotChoices));
     } catch {
       // ignore
     }
-  }, [nonShoppingMode]);
+  }, [slotChoices]);
 
   const current = DAYS.find((d) => d.day === selectedDay) || DAYS[0];
 
+  const selectSlotOption = (stopId, optionId) => {
+    setSlotChoices((prev) => ({ ...prev, [stopId]: optionId }));
+  };
+
   const resolvedStops = useMemo(() => {
     return current.stops.map((stop) => {
-      if (nonShoppingMode && stop.nonShoppingAlt) {
-        return {
-          ...stop,
-          ...stop.nonShoppingAlt,
-          isNonShoppingAlt: true,
-          originalTitle: stop.title,
-        };
+      if (!stop.slotOptions || stop.slotOptions.length === 0) {
+        return { ...stop, activeOptionId: null, isCustomOption: false };
       }
-      return { ...stop, isNonShoppingAlt: false };
+      const chosenId = slotChoices[stop.id] || stop.slotOptions[0].id;
+      const chosenOpt = stop.slotOptions.find((o) => o.id === chosenId) || stop.slotOptions[0];
+      const isCustom = chosenOpt.id !== stop.slotOptions[0].id;
+      return {
+        ...stop,
+        ...chosenOpt,
+        id: stop.id,
+        time: chosenOpt.time || stop.time,
+        slotOptions: stop.slotOptions,
+        activeOptionId: chosenOpt.id,
+        isCustomOption: isCustom,
+      };
     });
-  }, [current, nonShoppingMode]);
-
-  const hasNonShoppingSwap = current.stops.some((s) => Boolean(s.nonShoppingAlt));
+  }, [current, slotChoices]);
 
   return (
     <div className="space-y-4">
@@ -75,43 +85,6 @@ export function DayTab({ onCopy }) {
         })}
       </div>
 
-      {/* Shopping vs Non-Shopping Mode Toggle */}
-      <div className="rounded-2xl bg-white p-3 shadow-sm border border-slate-200/70">
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => setNonShoppingMode(false)}
-            className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-[13.5px] font-bold transition cursor-pointer ${
-              !nonShoppingMode
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            <ShoppingBag className="w-4 h-4 shrink-0" />
-            <span>기본 (쇼핑 포함)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setNonShoppingMode(true)}
-            className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-[13.5px] font-bold transition cursor-pointer ${
-              nonShoppingMode
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            <Compass className="w-4 h-4 shrink-0" />
-            <span>볼거리·체험 (비쇼핑)</span>
-          </button>
-        </div>
-        {hasNonShoppingSwap && (
-          <p className="mt-2 text-[12px] text-slate-500 text-center">
-            {nonShoppingMode
-              ? '✅ 쇼핑 일정이 가족 볼거리·체험 코스로 자동 전환되었습니다 (지도 핀 연동)'
-              : '💡 쇼핑이 부담스러우면 오른쪽 [볼거리·체험] 버튼을 눌러보세요!'}
-          </p>
-        )}
-      </div>
-
       {/* Day Summary Header Card */}
       <div className="rounded-2xl bg-white p-4 shadow-sm border border-slate-200/70">
         <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -127,22 +100,50 @@ export function DayTab({ onCopy }) {
         <h2 className="text-[18px] font-extrabold text-slate-900 leading-snug">{current.theme}</h2>
       </div>
 
-      {/* Interactive Day Route Map with Numbered Pins */}
+      {/* Interactive Day Route Map with Numbered Pins & Multi-Select Alternatives */}
       <DayRouteMap day={current.day} stops={resolvedStops} />
 
       {/* Timeline Stop Cards */}
       <div className="space-y-3.5">
         {resolvedStops.map((stop, index) => (
           <article
-            key={`${stop.id}-${stop.isNonShoppingAlt ? 'alt' : 'base'}`}
+            key={`${stop.id}-${stop.activeOptionId || 'base'}`}
             className={`rounded-2xl bg-white p-4 shadow-sm border ${
-              stop.isNonShoppingAlt ? 'border-emerald-300 ring-1 ring-emerald-100' : 'border-slate-200/70'
+              stop.isCustomOption ? 'border-emerald-300 ring-1 ring-emerald-100' : 'border-slate-200/70'
             }`}
           >
+            {/* Per-Timeslot Option Switcher right inside the card! */}
+            {stop.slotOptions && stop.slotOptions.length > 1 && (
+              <div className="mb-3 rounded-xl bg-slate-50 p-2 border border-slate-200/70">
+                <div className="text-[11.5px] font-extrabold text-slate-500 mb-1.5 px-0.5">
+                  🔀 이 시간대 옵션 선택 (선택 시 상단 지도 핀 자동 연동):
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {stop.slotOptions.map((opt) => {
+                    const active = opt.id === stop.activeOptionId;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => selectSlotOption(stop.id, opt.id)}
+                        className={`rounded-lg px-2.5 py-1.5 text-[12.5px] font-bold transition cursor-pointer border ${
+                          active
+                            ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        {opt.shortLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center gap-1.5 mb-2">
               <span
                 className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-[12px] font-extrabold text-white shrink-0 ${
-                  stop.isNonShoppingAlt ? 'bg-emerald-600' : 'bg-blue-600'
+                  stop.isCustomOption ? 'bg-emerald-600' : 'bg-blue-600'
                 }`}
               >
                 {index + 1}
@@ -164,12 +165,7 @@ export function DayTab({ onCopy }) {
                   {stop.verifiedTag}
                 </span>
               )}
-              {stop.isNonShoppingAlt && (
-                <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-2 py-0.5 text-[11.5px] font-bold text-emerald-800">
-                  🎡 비쇼핑 대체 코스
-                </span>
-              )}
-              {stop.highlight && !stop.isNonShoppingAlt && (
+              {stop.highlight && (
                 <span className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2 py-0.5 text-[12px] font-bold text-rose-700">
                   <Sparkles className="w-3 h-3" />
                   {stop.highlight}

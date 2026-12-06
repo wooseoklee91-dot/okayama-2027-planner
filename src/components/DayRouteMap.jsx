@@ -29,7 +29,9 @@ class MapErrorBoundary extends Component {
 function LeafletCanvas({ day, activePins }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
-  const pinsKey = activePins.map((p) => `${p.uid}-${p.kind}`).join('|');
+  const pinsKey = activePins
+    .map((p) => `${p.uid}-${p.kind}-${p.isCustomOption ? 'c' : 'b'}-${p.jpName}`)
+    .join('|');
 
   useEffect(() => {
     const el = containerRef.current;
@@ -71,7 +73,7 @@ function LeafletCanvas({ day, activePins }) {
 
         const bg =
           pin.kind === 'main'
-            ? pin.isNonShoppingAlt
+            ? pin.isCustomOption
               ? '#059669'
               : '#2563EB'
             : pin.kind === 'restaurant'
@@ -172,9 +174,9 @@ export function DayRouteMap({ day, stops }) {
 
     stops.forEach((s) => {
       pushUnique({
-        uid: `main-${s.id}`,
+        uid: `main-${s.id}-${s.activeOptionId || 'base'}`,
         kind: 'main',
-        isNonShoppingAlt: s.isNonShoppingAlt,
+        isCustomOption: s.isCustomOption,
         label: s.title.split('(')[0].trim(),
         jpName: s.jpName,
         subLabel: s.time,
@@ -279,6 +281,11 @@ export function DayRouteMap({ day, stops }) {
         <span className="inline-flex items-center gap-1">
           <span className="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block" /> 기본 일정
         </span>
+        {stops.some((s) => s.isCustomOption) && (
+          <span className="inline-flex items-center gap-1 text-emerald-700">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block" /> 변경한 옵션
+          </span>
+        )}
         <span className="inline-flex items-center gap-1">
           <span className="w-2.5 h-2.5 rounded-full bg-orange-600 inline-block" /> 🍽 대체 맛집
         </span>
