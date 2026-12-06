@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { CalendarDays, MapPinned, Ticket, CheckSquare, Check } from 'lucide-react';
-import { TRIP_META } from './data/tripData';
+import { TRIP_META, findPlaceByJpName } from './data/tripData';
 import { APP_VERSION } from './data/releaseNotes';
 import { DayTab } from './components/DayTab';
 import { PlacesTab } from './components/PlacesTab';
@@ -17,31 +17,67 @@ const TABS = [
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('days');
+  const [selectedDay, setSelectedDay] = useState(1);
+  const [placeFocus, setPlaceFocus] = useState(null);
   const [toast, setToast] = useState('');
   const [changelogOpen, setChangelogOpen] = useState(false);
   const toastTimer = useRef(null);
 
-  const handleCopy = useCallback(async (text) => {
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(text);
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      }
-      setToast(`복사됨: ${text}`);
-    } catch {
-      setToast(`복사 실패 — 직접 선택해 주세요: ${text}`);
-    }
+  const showToast = useCallback((msg) => {
+    setToast(msg);
     if (toastTimer.current) clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(''), 2200);
   }, []);
+
+  const handleCopy = useCallback(
+    async (text) => {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        showToast(`복사됨: ${text}`);
+      } catch {
+        showToast(`복사 실패 — 직접 선택해 주세요: ${text}`);
+      }
+    },
+    [showToast]
+  );
+
+  const handleOpenPlace = useCallback(
+    (jpName, fromDay) => {
+      const match = findPlaceByJpName(jpName);
+      if (match) {
+        setPlaceFocus({ placeId: match.id, category: null, fromDay, token: Date.now() });
+        setActiveTab('places');
+      } else {
+        setPlaceFocus({ placeId: null, category: '전체', searchText: jpName, fromDay, token: Date.now() });
+        setActiveTab('places');
+      }
+    },
+    []
+  );
+
+  const handleOpenCategory = useCallback((categoryName, fromDay) => {
+    setPlaceFocus({ placeId: null, category: categoryName, fromDay, token: Date.now() });
+    setActiveTab('places');
+  }, []);
+
+  const handleReturnToDay = useCallback(() => {
+    if (placeFocus?.fromDay) {
+      setSelectedDay(placeFocus.fromDay);
+    }
+    setPlaceFocus(null);
+    setActiveTab('days');
+  }, [placeFocus]);
 
   return (
     <div className="min-h-screen bg-[#F4F6F9] text-slate-900 overflow-x-hidden pb-24">
@@ -84,8 +120,22 @@ export default function App() {
 
       {/* Main Content */}
       <main className="mx-auto max-w-xl px-4 pt-4">
-        {activeTab === 'days' && <DayTab onCopy={handleCopy} />}
-        {activeTab === 'places' && <PlacesTab onCopy={handleCopy} />}
+        {activeTab === 'days' && (
+          <DayTab
+            selectedDay={selectedDay}
+            setSelectedDay={setSelectedDay}
+            onCopy={handleCopy}
+            onOpenPlace={handleOpenPlace}
+            onOpenCategory={handleOpenCategory}
+          />
+        )}
+        {activeTab === 'places' && (
+          <PlacesTab
+            onCopy={handleCopy}
+            placeFocus={placeFocus}
+            onReturnToDay={handleReturnToDay}
+          />
+        )}
         {activeTab === 'booking' && <BookingBudgetTab onCopy={handleCopy} />}
         {activeTab === 'checklist' && <ChecklistTab />}
       </main>
@@ -114,6 +164,7 @@ export default function App() {
                 key={tab.id}
                 type="button"
                 onClick={() => {
+                  setPlaceFocus(null);
                   setActiveTab(tab.id);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
