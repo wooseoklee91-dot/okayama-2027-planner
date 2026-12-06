@@ -1,0 +1,138 @@
+import { useCallback, useRef, useState } from 'react';
+import { CalendarDays, MapPinned, Ticket, CheckSquare, Check } from 'lucide-react';
+import { TRIP_META } from './data/tripData';
+import { APP_VERSION } from './data/releaseNotes';
+import { DayTab } from './components/DayTab';
+import { PlacesTab } from './components/PlacesTab';
+import { BookingBudgetTab } from './components/BookingBudgetTab';
+import { ChecklistTab } from './components/ChecklistTab';
+import { ChangelogModal } from './components/ChangelogModal';
+
+const TABS = [
+  { id: 'days', label: '일자별 동선', icon: CalendarDays },
+  { id: 'places', label: '장소·맛집', icon: MapPinned },
+  { id: 'booking', label: '예약·예산', icon: Ticket },
+  { id: 'checklist', label: '체크리스트', icon: CheckSquare },
+];
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('days');
+  const [toast, setToast] = useState('');
+  const [changelogOpen, setChangelogOpen] = useState(false);
+  const toastTimer = useRef(null);
+
+  const handleCopy = useCallback(async (text) => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      setToast(`복사됨: ${text}`);
+    } catch {
+      setToast(`복사 실패 — 직접 선택해 주세요: ${text}`);
+    }
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(''), 2200);
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-[#F4F6F9] text-slate-900 overflow-x-hidden pb-24">
+      {/* Sticky Top Header */}
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 shadow-xs">
+        <div className="mx-auto max-w-xl px-4 py-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <h1 className="text-[18px] font-extrabold text-slate-900 tracking-tight leading-tight truncate">
+                🍑 {TRIP_META.title}
+              </h1>
+              <p className="text-[13px] font-semibold text-blue-700 mt-0.5">{TRIP_META.period}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setChangelogOpen(true)}
+              className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[12px] font-bold text-slate-700 hover:bg-slate-200 cursor-pointer"
+              title="업데이트 로그 보기"
+            >
+              {APP_VERSION}
+            </button>
+          </div>
+
+          <p className="text-[12.5px] text-slate-600 mt-1 break-words">{TRIP_META.party}</p>
+
+          {/* Core Principles Badges */}
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {TRIP_META.principles.map((p, idx) => (
+              <span
+                key={idx}
+                className="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-1 text-[12px] font-bold text-blue-800 leading-snug"
+              >
+                {idx === 0 ? '🎫 ' : '🚐 '}
+                {p}
+              </span>
+            ))}
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="mx-auto max-w-xl px-4 pt-4">
+        {activeTab === 'days' && <DayTab onCopy={handleCopy} />}
+        {activeTab === 'places' && <PlacesTab onCopy={handleCopy} />}
+        {activeTab === 'booking' && <BookingBudgetTab onCopy={handleCopy} />}
+        {activeTab === 'checklist' && <ChecklistTab />}
+      </main>
+
+      {/* Bottom Toast Notification */}
+      {toast && (
+        <div className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md pointer-events-none">
+          <div className="flex items-center justify-center gap-2 rounded-2xl bg-slate-900/95 px-4 py-3 text-[14px] font-semibold text-white shadow-xl">
+            <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span className="truncate">{toast}</span>
+          </div>
+        </div>
+      )}
+
+      {/* Fixed Bottom 4-Tab Navigation */}
+      <nav
+        aria-label="주요 메뉴"
+        className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 safe-pb"
+      >
+        <div className="mx-auto max-w-xl grid grid-cols-4">
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className={`flex flex-col items-center justify-center py-2.5 gap-1 transition cursor-pointer ${
+                  active ? 'text-blue-600' : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <Icon className={`w-5 h-5 ${active ? 'stroke-[2.4]' : 'stroke-[1.9]'}`} />
+                <span className={`text-[11.5px] ${active ? 'font-extrabold' : 'font-semibold'}`}>
+                  {tab.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Changelog Modal */}
+      <ChangelogModal open={changelogOpen} onClose={() => setChangelogOpen(false)} />
+    </div>
+  );
+}

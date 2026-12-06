@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="28" fill="#2563EB"/>
+  <circle cx="64" cy="54" r="24" fill="#FDE68A"/>
+  <path d="M24 94c12-16 26-22 40-22s28 6 40 22" fill="#FFFFFF" opacity="0.95"/>
+  <text x="64" y="61" text-anchor="middle" font-size="24" font-family="sans-serif" font-weight="700" fill="#1E3A8A">岡</text>
+</svg>
