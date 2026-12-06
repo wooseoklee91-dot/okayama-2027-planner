@@ -135,6 +135,16 @@ export function BookingBudgetTab({ onCopy }) {
             </ul>
           </div>
         ))}
+
+        {/* 2026.11 Japan New Tax-Free System Alert */}
+        <div className="rounded-2xl bg-amber-50 p-4 border border-amber-200/80 shadow-xs space-y-1.5">
+          <h3 className="text-[15px] font-extrabold text-amber-950">
+            🧾 2026년 11월 시행 일본 신면세제도(리펀드) 주의보
+          </h3>
+          <p className="text-[13.5px] text-amber-950/90 leading-[1.55]">
+            매장에서 세금 포함 정가 결제 → 면세 대행사 앱에 환급 카드 등록 → <strong>2/16 출국 시 위탁 수하물 부치기 전 공항 세관 키오스크(KIOSK) 여권 스캔 필수!</strong> 7인 대가족 소액 쇼핑은 면세 생략을 권장하며, 고액 면세 시 공항 이동을 앞당겨 주세요.
+          </p>
+        </div>
       </section>
 
       {/* Real-time JPY/KRW Budget Calculator */}
