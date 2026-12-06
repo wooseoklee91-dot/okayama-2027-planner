@@ -1,7 +1,16 @@
-export const APP_VERSION = 'v1.1.0';
+export const APP_VERSION = 'v1.1.1';
 export const LAST_UPDATED = '2026-12-06';
 
 export const RELEASE_NOTES = [
+  {
+    version: 'v1.1.1',
+    date: '2026-12-06',
+    title: '지도 렌더링 안정성 개선 (Leaflet ErrorBoundary 및 애니메이션 최적화)',
+    changes: [
+      '일자별 핀 지도(Leaflet) 초기화·정리 시 예외 방어 및 MapErrorBoundary 적용',
+      '모바일 브라우저에서 일자 전환 시 지도 핀이 즉시 안정적으로 표시되도록 개선',
+    ],
+  },
   {
     version: 'v1.1.0',
     date: '2026-12-06',
