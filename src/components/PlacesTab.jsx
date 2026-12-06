@@ -26,7 +26,8 @@ export function PlacesTab({ onCopy }) {
         p.name.toLowerCase().includes(q) ||
         p.jpName.toLowerCase().includes(q) ||
         p.desc.toLowerCase().includes(q) ||
-        p.dayTag.toLowerCase().includes(q)
+        p.dayTag.toLowerCase().includes(q) ||
+        (p.recommendedMenus && p.recommendedMenus.some((m) => m.toLowerCase().includes(q)))
       );
     });
   }, [category, query]);
@@ -59,7 +60,7 @@ export function PlacesTab({ onCopy }) {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="장소명, 일본어, 메뉴, Day 검색..."
+          placeholder="장소명, 일본어, 추천 메뉴, Day 검색..."
           className="w-full rounded-xl bg-white border border-slate-200 pl-10 pr-10 py-3 text-[15px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         {query && (
@@ -128,6 +129,19 @@ export function PlacesTab({ onCopy }) {
             <p className="mt-2 text-[14.5px] text-slate-700 leading-[1.6] break-words">
               {place.desc}
             </p>
+
+            {place.recommendedMenus && place.recommendedMenus.length > 0 && (
+              <div className="mt-2.5 rounded-xl bg-orange-50/80 border border-orange-200/70 px-3 py-2">
+                <div className="text-[12.5px] font-extrabold text-orange-900 mb-1">
+                  🍽️ 추천 메뉴 (야후재팬·구글)
+                </div>
+                <ul className="space-y-0.5 text-[13px] text-orange-950/90 leading-[1.5]">
+                  {place.recommendedMenus.map((m, idx) => (
+                    <li key={idx}>★ {m}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             <PlaceActions jpName={place.jpName} onCopy={onCopy} />
           </article>
