@@ -1,19 +1,19 @@
 import { useCallback, useRef, useState } from 'react';
-import { CalendarDays, MapPinned, Ticket, CheckSquare, Languages, Check } from 'lucide-react';
+import { CalendarDays, MapPinned, BookOpen, Ticket, Languages, Check } from 'lucide-react';
 import { TRIP_META, findPlaceByJpName } from './data/tripData';
 import { APP_VERSION } from './data/releaseNotes';
 import { DayTab } from './components/DayTab';
 import { PlacesTab } from './components/PlacesTab';
-import { BookingBudgetTab } from './components/BookingBudgetTab';
-import { ChecklistTab } from './components/ChecklistTab';
+import { StoryGuideTab } from './components/StoryGuideTab';
+import { BookingChecklistTab } from './components/BookingChecklistTab';
 import { JapaneseTab } from './components/JapaneseTab';
 import { ChangelogModal } from './components/ChangelogModal';
 
 const TABS = [
   { id: 'days', label: '일자별', icon: CalendarDays },
   { id: 'places', label: '장소·맛집', icon: MapPinned },
-  { id: 'booking', label: '예약·예산', icon: Ticket },
-  { id: 'checklist', label: '체크', icon: CheckSquare },
+  { id: 'story', label: '이야기', icon: BookOpen },
+  { id: 'booking', label: '예약·체크', icon: Ticket },
   { id: 'japanese', label: '일본어30', icon: Languages },
 ];
 
@@ -21,6 +21,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('days');
   const [selectedDay, setSelectedDay] = useState(1);
   const [placeFocus, setPlaceFocus] = useState(null);
+  const [storyFocusDay, setStoryFocusDay] = useState(null);
   const [toast, setToast] = useState('');
   const [changelogOpen, setChangelogOpen] = useState(false);
   const toastTimer = useRef(null);
@@ -81,6 +82,21 @@ export default function App() {
     setActiveTab('days');
   }, [placeFocus]);
 
+  const handleOpenStory = useCallback((dayNum) => {
+    setStoryFocusDay(dayNum);
+    setActiveTab('story');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleReturnFromStory = useCallback(() => {
+    if (storyFocusDay) {
+      setSelectedDay(storyFocusDay);
+    }
+    setStoryFocusDay(null);
+    setActiveTab('days');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [storyFocusDay]);
+
   return (
     <div className="min-h-screen bg-[#F4F6F9] text-slate-900 overflow-x-hidden pb-24">
       {/* Sticky Top Header */}
@@ -129,6 +145,7 @@ export default function App() {
             onCopy={handleCopy}
             onOpenPlace={handleOpenPlace}
             onOpenCategory={handleOpenCategory}
+            onOpenStory={handleOpenStory}
           />
         )}
         {activeTab === 'places' && (
@@ -138,8 +155,13 @@ export default function App() {
             onReturnToDay={handleReturnToDay}
           />
         )}
-        {activeTab === 'booking' && <BookingBudgetTab onCopy={handleCopy} />}
-        {activeTab === 'checklist' && <ChecklistTab />}
+        {activeTab === 'story' && (
+          <StoryGuideTab
+            focusDay={storyFocusDay}
+            onReturnToDay={handleReturnFromStory}
+          />
+        )}
+        {activeTab === 'booking' && <BookingChecklistTab onCopy={handleCopy} />}
         {activeTab === 'japanese' && <JapaneseTab onCopy={handleCopy} />}
       </main>
 
@@ -168,6 +190,7 @@ export default function App() {
                 type="button"
                 onClick={() => {
                   setPlaceFocus(null);
+                  setStoryFocusDay(null);
                   setActiveTab(tab.id);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}

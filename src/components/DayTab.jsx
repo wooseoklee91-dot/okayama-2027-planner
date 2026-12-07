@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Clock, Sparkles, Copy, ExternalLink, Utensils, Award, ChevronRight, Footprints, TrainFront } from 'lucide-react';
+import { Clock, Sparkles, Copy, ExternalLink, Utensils, Award, ChevronRight, Footprints, TrainFront, BookOpen } from 'lucide-react';
 import { DAYS, findPlaceByJpName } from '../data/tripData';
+import { REGION_GUIDES } from '../data/regionGuides';
 import { PlaceActions } from './PlaceActions';
 import { DayRouteMap } from './DayRouteMap';
 
@@ -19,7 +20,7 @@ const CATEGORY_STYLES = {
   '관광·체험': 'bg-blue-50 text-blue-700',
 };
 
-export function DayTab({ selectedDay, setSelectedDay, onCopy, onOpenPlace, onOpenCategory }) {
+export function DayTab({ selectedDay, setSelectedDay, onCopy, onOpenPlace, onOpenCategory, onOpenStory }) {
   const [slotChoices, setSlotChoices] = useState(() => {
     try {
       const saved = localStorage.getItem(SLOT_CHOICES_KEY);
@@ -103,6 +104,19 @@ export function DayTab({ selectedDay, setSelectedDay, onCopy, onOpenPlace, onOpe
           )}
         </div>
         <h2 className="text-[18px] font-extrabold text-slate-900 leading-snug">{current.theme}</h2>
+        {onOpenStory && REGION_GUIDES.some((g) => g.day === current.day) && (
+          <button
+            type="button"
+            onClick={() => onOpenStory(current.day)}
+            className="mt-3 w-full flex items-center justify-between gap-2 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border border-orange-200 px-3.5 py-2.5 text-left transition cursor-pointer"
+          >
+            <span className="flex items-center gap-2 text-[13px] font-extrabold text-orange-900">
+              <BookOpen className="w-4 h-4 text-orange-600 shrink-0" />
+              <span>📖 Day {current.day} 지역 역사 · 이야기 · 퀴즈 미리보기</span>
+            </span>
+            <ChevronRight className="w-4 h-4 text-orange-600 shrink-0" />
+          </button>
+        )}
       </div>
 
       {/* Concrete Transit, Platforms & Timetable Card */}
