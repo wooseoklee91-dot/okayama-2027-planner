@@ -133,6 +133,50 @@ export function BookingBudgetTab({ onCopy }) {
                 </li>
               ))}
             </ul>
+
+            {/* Staff-Facing Japanese Request Card for Hotel Front Desk */}
+            {bk.frontDeskGuide && (
+              <div className="rounded-xl bg-indigo-50/80 border-2 border-indigo-200 p-3.5 space-y-2.5">
+                <div>
+                  <div className="text-[14px] font-extrabold text-indigo-950">
+                    {bk.frontDeskGuide.title}
+                  </div>
+                  <p className="text-[12.5px] text-indigo-800 mt-0.5 leading-[1.45]">
+                    {bk.frontDeskGuide.subtitle}
+                  </p>
+                </div>
+
+                <div
+                  lang="ja"
+                  className="rounded-xl bg-white border border-indigo-200/80 p-3.5 space-y-2 text-[13.5px] text-slate-900 leading-[1.6]"
+                >
+                  <div className="font-extrabold text-indigo-900 text-[14px]">
+                    {bk.frontDeskGuide.jpHeader}
+                  </div>
+                  <p className="text-[13px] text-slate-700">{bk.frontDeskGuide.jpIntro}</p>
+                  <div className="space-y-1.5 pt-1 border-t border-slate-100">
+                    {bk.frontDeskGuide.fields.map((f, idx) => (
+                      <div key={idx} className="text-[13px]">
+                        <span className="font-bold text-slate-500">・{f.label}：</span>
+                        <span className="font-extrabold text-slate-900 break-words">{f.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-[13px] text-slate-700 pt-1 border-t border-slate-100">
+                    {bk.frontDeskGuide.jpOutro}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onCopy(bk.frontDeskGuide.copyText)}
+                  className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2.5 text-[13.5px] font-bold text-white hover:bg-indigo-700 active:scale-[0.98] transition cursor-pointer"
+                >
+                  <Copy className="w-4 h-4 shrink-0" />
+                  <span>일본어 프런트 요청문 전체 복사</span>
+                </button>
+              </div>
+            )}
           </div>
         ))}
 
