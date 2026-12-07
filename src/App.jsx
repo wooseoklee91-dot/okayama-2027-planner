@@ -1,18 +1,20 @@
 import { useCallback, useRef, useState } from 'react';
-import { CalendarDays, MapPinned, Ticket, CheckSquare, Check } from 'lucide-react';
+import { CalendarDays, MapPinned, Ticket, CheckSquare, Languages, Check } from 'lucide-react';
 import { TRIP_META, findPlaceByJpName } from './data/tripData';
 import { APP_VERSION } from './data/releaseNotes';
 import { DayTab } from './components/DayTab';
 import { PlacesTab } from './components/PlacesTab';
 import { BookingBudgetTab } from './components/BookingBudgetTab';
 import { ChecklistTab } from './components/ChecklistTab';
+import { JapaneseTab } from './components/JapaneseTab';
 import { ChangelogModal } from './components/ChangelogModal';
 
 const TABS = [
-  { id: 'days', label: '일자별 동선', icon: CalendarDays },
+  { id: 'days', label: '일자별', icon: CalendarDays },
   { id: 'places', label: '장소·맛집', icon: MapPinned },
   { id: 'booking', label: '예약·예산', icon: Ticket },
-  { id: 'checklist', label: '체크리스트', icon: CheckSquare },
+  { id: 'checklist', label: '체크', icon: CheckSquare },
+  { id: 'japanese', label: '일본어30', icon: Languages },
 ];
 
 export default function App() {
@@ -138,6 +140,7 @@ export default function App() {
         )}
         {activeTab === 'booking' && <BookingBudgetTab onCopy={handleCopy} />}
         {activeTab === 'checklist' && <ChecklistTab />}
+        {activeTab === 'japanese' && <JapaneseTab onCopy={handleCopy} />}
       </main>
 
       {/* Bottom Toast Notification */}
@@ -150,12 +153,12 @@ export default function App() {
         </div>
       )}
 
-      {/* Fixed Bottom 4-Tab Navigation */}
+      {/* Fixed Bottom 5-Tab Navigation */}
       <nav
         aria-label="주요 메뉴"
         className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 safe-pb"
       >
-        <div className="mx-auto max-w-xl grid grid-cols-4">
+        <div className="mx-auto max-w-xl grid grid-cols-5">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -173,7 +176,7 @@ export default function App() {
                 }`}
               >
                 <Icon className={`w-5 h-5 ${active ? 'stroke-[2.4]' : 'stroke-[1.9]'}`} />
-                <span className={`text-[11.5px] ${active ? 'font-extrabold' : 'font-semibold'}`}>
+                <span className={`text-[11px] whitespace-nowrap ${active ? 'font-extrabold' : 'font-semibold'}`}>
                   {tab.label}
                 </span>
               </button>
