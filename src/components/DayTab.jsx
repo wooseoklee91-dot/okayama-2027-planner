@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Clock, Sparkles, Copy, ExternalLink, Utensils, Award, ChevronRight, Footprints } from 'lucide-react';
+import { Clock, Sparkles, Copy, ExternalLink, Utensils, Award, ChevronRight, Footprints, TrainFront } from 'lucide-react';
 import { DAYS, findPlaceByJpName } from '../data/tripData';
 import { PlaceActions } from './PlaceActions';
 import { DayRouteMap } from './DayRouteMap';
@@ -104,6 +104,44 @@ export function DayTab({ selectedDay, setSelectedDay, onCopy, onOpenPlace, onOpe
         </div>
         <h2 className="text-[18px] font-extrabold text-slate-900 leading-snug">{current.theme}</h2>
       </div>
+
+      {/* Concrete Transit, Platforms & Timetable Card */}
+      {current.transits && current.transits.length > 0 && (
+        <section className="rounded-2xl bg-white p-4 shadow-sm border border-sky-200/80 space-y-3">
+          <div className="flex items-center gap-2">
+            <TrainFront className="w-4.5 h-4.5 text-sky-600 shrink-0" />
+            <h3 className="text-[15px] font-extrabold text-slate-900">
+              Day {current.day} 이동수단 · 승강장 · 시간표
+            </h3>
+          </div>
+          <div className="space-y-2.5">
+            {current.transits.map((tr, idx) => (
+              <div
+                key={idx}
+                className="rounded-xl bg-sky-50/60 border border-sky-200/70 p-3 space-y-1.5"
+              >
+                <div className="text-[13.5px] font-extrabold text-slate-900 leading-snug">
+                  {tr.route}
+                </div>
+                <div className="inline-flex items-center rounded-md bg-sky-600 px-2 py-0.5 text-[11.5px] font-bold text-white">
+                  {tr.mode}
+                </div>
+                <div className="space-y-1 pt-0.5 text-[12.5px] text-slate-700 leading-[1.5]">
+                  <div>
+                    <strong className="text-slate-900">📍 타는 곳:</strong> {tr.boardAt}
+                  </div>
+                  <div>
+                    <strong className="text-slate-900">⏰ 시간표:</strong> {tr.timetable}
+                  </div>
+                  <div>
+                    <strong className="text-slate-900">💴 요금·팁:</strong> {tr.fare}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Interactive Day Route Map with Numbered Pins & Multi-Select Alternatives */}
       <DayRouteMap day={current.day} stops={resolvedStops} />
