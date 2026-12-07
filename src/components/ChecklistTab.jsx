@@ -2,13 +2,19 @@ import { useEffect, useState } from 'react';
 import { Plus, Trash2, RotateCcw, CheckCircle2 } from 'lucide-react';
 import { INITIAL_CHECKLIST } from '../data/tripData';
 
-const CHECKLIST_KEY = 'okayama_2027_checklist_v1';
+const CHECKLIST_KEY = 'okayama_2027_checklist_v2';
+const LEGACY_CHECKLIST_KEY = 'okayama_2027_checklist_v1';
 
 export function ChecklistTab() {
   const [items, setItems] = useState(() => {
     try {
       const saved = localStorage.getItem(CHECKLIST_KEY);
       if (saved) return JSON.parse(saved);
+      const legacy = localStorage.getItem(LEGACY_CHECKLIST_KEY);
+      if (legacy) {
+        const customItems = JSON.parse(legacy).filter((it) => String(it.id).startsWith('u-'));
+        if (customItems.length > 0) return [...INITIAL_CHECKLIST, ...customItems];
+      }
     } catch {
       // ignore
     }
