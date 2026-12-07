@@ -10,7 +10,7 @@ const DEFAULT_BUDGET = {
   ryokanJpy: 69650,
   includeFamilyBath: true,
   familyBathJpy: 2750,
-  rentalGasJpy: 13700,
+  rentalGasJpy: 17500,
   marineLinerJpy: 14940,
   foodJpy: 45000,
   localTransitEtcJpy: 15000,
@@ -285,8 +285,8 @@ export function BookingBudgetTab({ onCopy }) {
           </div>
 
           <BudgetRow
-            label="2/13(토) 1일 렌트카 · 주유비"
-            sub="닛폰 7인승 확정 12,174엔(풀커버+시트) + 주유비"
+            label="2/13(토) 1일 렌트카 · 고속도로 · 주유비"
+            sub="닛폰 7인승 12,174엔 + 후쿠야마 고속도로 3,300엔 + 주유 약 2,000엔"
             value={budget.rentalGasJpy}
             rate={budget.ratePer100}
             onChange={(v) => updateNum('rentalGasJpy', v)}
