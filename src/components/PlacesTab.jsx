@@ -5,6 +5,12 @@ import { PlaceActions } from './PlaceActions';
 
 const CATEGORIES = ['전체', '맛집·카페', '관광·체험', '쇼핑·장보기', '숙소·교통', '러닝·수영'];
 
+const TAX_FREE_STYLES = {
+  yes: 'bg-teal-50 text-teal-800 border border-teal-200',
+  partial: 'bg-amber-50 text-amber-800 border border-amber-200',
+  no: 'bg-slate-100 text-slate-500 border border-slate-200',
+};
+
 const CAT_BADGE = {
   '맛집·카페': 'bg-orange-50 text-orange-700',
   '관광·체험': 'bg-blue-50 text-blue-700',
@@ -179,6 +185,15 @@ export function PlacesTab({ onCopy, placeFocus, onReturnToDay }) {
                 <span className="inline-flex items-center rounded-lg bg-slate-100 px-2 py-0.5 text-[12px] font-semibold text-slate-600">
                   {place.dayTag}
                 </span>
+                {place.taxFree && (
+                  <span
+                    className={`inline-flex items-center rounded-lg px-2 py-0.5 text-[11.5px] font-bold ${
+                      TAX_FREE_STYLES[place.taxFree.status] || TAX_FREE_STYLES.no
+                    }`}
+                  >
+                    {place.taxFree.label}
+                  </span>
+                )}
               </div>
 
               <h3 className="text-[17px] font-bold text-slate-900 leading-snug break-words">

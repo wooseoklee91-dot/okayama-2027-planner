@@ -6,6 +6,12 @@ import { DayRouteMap } from './DayRouteMap';
 
 const SLOT_CHOICES_KEY = 'okayama_2027_slot_choices_v1';
 
+const TAX_FREE_STYLES = {
+  yes: 'bg-teal-50 text-teal-800 border border-teal-200',
+  partial: 'bg-amber-50 text-amber-800 border border-amber-200',
+  no: 'bg-slate-100 text-slate-500 border border-slate-200',
+};
+
 const CATEGORY_STYLES = {
   '숙소·교통': 'bg-slate-100 text-slate-700',
   '맛집·카페': 'bg-orange-50 text-orange-700',
@@ -172,6 +178,15 @@ export function DayTab({ selectedDay, setSelectedDay, onCopy, onOpenPlace, onOpe
                     {stop.highlight}
                   </span>
                 )}
+                {matchedMain?.taxFree && (
+                  <span
+                    className={`inline-flex items-center rounded-lg px-2 py-0.5 text-[11.5px] font-bold ${
+                      TAX_FREE_STYLES[matchedMain.taxFree.status] || TAX_FREE_STYLES.no
+                    }`}
+                  >
+                    {matchedMain.taxFree.label}
+                  </span>
+                )}
               </div>
 
               <h3 className="text-[17px] font-bold text-slate-900 leading-snug break-words">
@@ -334,50 +349,62 @@ export function DayTab({ selectedDay, setSelectedDay, onCopy, onOpenPlace, onOpe
                   <div className="text-[12px] font-bold text-slate-500">
                     🔗 연계·대체 장소 (항목 터치 시 장소·맛집 상세로 이동)
                   </div>
-                  {stop.altPlaces.map((alt) => (
-                    <div
-                      key={alt.jpName}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 border border-slate-200/60"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => onOpenPlace && onOpenPlace(alt.jpName, current.day)}
-                        className="min-w-0 flex-1 text-left group cursor-pointer"
+                  {stop.altPlaces.map((alt) => {
+                    const matchedAlt = findPlaceByJpName(alt.jpName);
+                    return (
+                      <div
+                        key={alt.jpName}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 border border-slate-200/60"
                       >
-                        <div className="text-[13px] font-bold text-slate-800 group-hover:text-blue-700 flex items-center gap-1">
-                          <span className="truncate">{alt.label}</span>
-                          <ChevronRight className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                        </div>
-                        <div className="text-[12px] text-slate-500 break-all">{alt.jpName}</div>
-                      </button>
-                      <div className="flex items-center gap-1.5 shrink-0">
                         <button
                           type="button"
                           onClick={() => onOpenPlace && onOpenPlace(alt.jpName, current.day)}
-                          className="inline-flex items-center gap-0.5 rounded-lg bg-blue-50 border border-blue-200 px-2 py-1.5 text-[12px] font-bold text-blue-700 hover:bg-blue-100 cursor-pointer"
+                          className="min-w-0 flex-1 text-left group cursor-pointer"
                         >
-                          상세
+                          <div className="text-[13px] font-bold text-slate-800 group-hover:text-blue-700 flex flex-wrap items-center gap-1.5">
+                            <span className="truncate">{alt.label}</span>
+                            {matchedAlt?.taxFree && (
+                              <span
+                                className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[10.5px] font-bold shrink-0 ${
+                                  TAX_FREE_STYLES[matchedAlt.taxFree.status] || TAX_FREE_STYLES.no
+                                }`}
+                              >
+                                {matchedAlt.taxFree.label}
+                              </span>
+                            )}
+                            <ChevronRight className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                          </div>
+                          <div className="text-[12px] text-slate-500 break-all">{alt.jpName}</div>
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => onCopy(alt.jpName)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2 py-1.5 text-[12px] font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
-                        >
-                          <Copy className="w-3.5 h-3.5" />
-                          복사
-                        </button>
-                        <a
-                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(alt.jpName)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2 py-1.5 text-[12px] font-semibold text-white hover:bg-blue-700"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          지도
-                        </a>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => onOpenPlace && onOpenPlace(alt.jpName, current.day)}
+                            className="inline-flex items-center gap-0.5 rounded-lg bg-blue-50 border border-blue-200 px-2 py-1.5 text-[12px] font-bold text-blue-700 hover:bg-blue-100 cursor-pointer"
+                          >
+                            상세
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onCopy(alt.jpName)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2 py-1.5 text-[12px] font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                          >
+                            <Copy className="w-3.5 h-3.5" />
+                            복사
+                          </button>
+                          <a
+                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(alt.jpName)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2 py-1.5 text-[12px] font-semibold text-white hover:bg-blue-700"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            지도
+                          </a>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </article>
