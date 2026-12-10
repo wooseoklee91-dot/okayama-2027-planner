@@ -9,7 +9,17 @@ export function ChecklistTab() {
   const [items, setItems] = useState(() => {
     try {
       const saved = localStorage.getItem(CHECKLIST_KEY);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        const ids = new Set(parsed.map((it) => it.id));
+        const missing = INITIAL_CHECKLIST.filter((it) => !ids.has(it.id));
+        if (missing.length === 0) return parsed;
+        const order = INITIAL_CHECKLIST.map((it) => it.id);
+        const merged = [...parsed.filter((it) => order.includes(it.id)), ...missing].sort(
+          (a, b) => order.indexOf(a.id) - order.indexOf(b.id),
+        );
+        return [...merged, ...parsed.filter((it) => !order.includes(it.id))];
+      }
       const legacy = localStorage.getItem(LEGACY_CHECKLIST_KEY);
       if (legacy) {
         const customItems = JSON.parse(legacy).filter((it) => String(it.id).startsWith('u-'));

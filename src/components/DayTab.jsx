@@ -1,11 +1,55 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Clock, Sparkles, Copy, ExternalLink, Utensils, Award, ChevronRight, Footprints, TrainFront, BookOpen } from 'lucide-react';
+import { Clock, Sparkles, Copy, ExternalLink, Utensils, Award, ChevronRight, Footprints, TrainFront, BookOpen, Star, ArrowLeftRight, RotateCcw } from 'lucide-react';
 import { DAYS, findPlaceByJpName } from '../data/tripData';
 import { REGION_GUIDES } from '../data/regionGuides';
 import { PlaceActions } from './PlaceActions';
 import { DayRouteMap } from './DayRouteMap';
 
 const SLOT_CHOICES_KEY = 'okayama_2027_slot_choices_v1';
+const STARRED_KEY = 'okayama2027_starred_restaurants';
+const SWAPPED_KEY = 'okayama2027_swapped_meals';
+
+function loadJson(key, fallback) {
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved) return JSON.parse(saved);
+  } catch {
+    // ignore
+  }
+  return fallback;
+}
+
+function saveJson(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore
+  }
+}
+
+function normalizeAlt(rest) {
+  return {
+    ...rest,
+    id: rest.id || `alt::${rest.jpName}`,
+    note: rest.note || [rest.walk, rest.tag].filter(Boolean).join(' · '),
+    mapQuery: rest.mapQuery || rest.jpName,
+  };
+}
+
+function mainFromStop(stop) {
+  return {
+    id: `main::${stop.jpName}`,
+    name: stop.title,
+    jpName: stop.jpName,
+    coords: stop.coords,
+    walk: '원래 메인 일정',
+    tag: stop.verifiedTag || stop.highlight || '기존 메인 식당',
+    menu: (stop.recommendedMenus || []).join(' · ') || stop.summary,
+    note: stop.summary,
+    mapQuery: stop.jpName,
+    isOriginalMain: true,
+  };
+}
 
 const TAX_FREE_STYLES = {
   yes: 'bg-teal-50 text-teal-800 border border-teal-200',
@@ -39,14 +83,66 @@ export function DayTab({ selectedDay, setSelectedDay, onCopy, onOpenPlace, onOpe
     }
   }, [slotChoices]);
 
+  const [starred, setStarred] = useState(() => loadJson(STARRED_KEY, {}));
+  const [swapped, setSwapped] = useState(() => loadJson(SWAPPED_KEY, {}));
+  const [showStarredOnly, setShowStarredOnly] = useState(false);
+  const [toast, setToast] = useState(null);
+
+  useEffect(() => saveJson(STARRED_KEY, starred), [starred]);
+  useEffect(() => saveJson(SWAPPED_KEY, swapped), [swapped]);
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const t = setTimeout(() => setToast(null), 5000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
   const current = DAYS.find((d) => d.day === selectedDay) || DAYS[0];
+
+  const isStarred = (mealKey, id) => (starred[mealKey] || []).includes(id);
+
+  const toggleStar = (mealKey, id) => {
+    setStarred((prev) => {
+      const list = prev[mealKey] || [];
+      const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+      const copy = { ...prev };
+      if (next.length) copy[mealKey] = next;
+      else delete copy[mealKey];
+      return copy;
+    });
+  };
+
+  const applySwap = (mealKey, altId, message) => {
+    setSwapped((prev) => {
+      const copy = { ...prev };
+      if (altId) copy[mealKey] = altId;
+      else delete copy[mealKey];
+      setToast({ message, undo: prev });
+      return copy;
+    });
+  };
+
+  const swapToMain = (mealKey, alt) => {
+    if (alt.isOriginalMain) applySwap(mealKey, null, '원래 메인 식당으로 복원되었습니다');
+    else applySwap(mealKey, alt.id, '메인 식당이 교체되었습니다');
+  };
+
+  const restoreMain = (mealKey) => applySwap(mealKey, null, '원래 메인 식당으로 복원되었습니다');
+
+  const resetRestaurantChoices = () => {
+    if (!window.confirm('별표(★)와 메인 식당 교체 내역을 모두 초기화하고 기본 마스터 일정으로 되돌릴까요?')) return;
+    setStarred({});
+    setSwapped({});
+    setShowStarredOnly(false);
+    setToast({ message: '식당 선택이 초기화되었습니다', undo: null });
+  };
 
   const selectSlotOption = (stopId, optionId) => {
     setSlotChoices((prev) => ({ ...prev, [stopId]: optionId }));
   };
 
   const resolvedStops = useMemo(() => {
-    return current.stops.map((stop) => {
+    const withSlots = current.stops.map((stop) => {
       if (!stop.slotOptions || stop.slotOptions.length === 0) {
         return { ...stop, activeOptionId: null, isCustomOption: false };
       }
@@ -63,7 +159,37 @@ export function DayTab({ selectedDay, setSelectedDay, onCopy, onOpenPlace, onOpe
         isCustomOption: isCustom,
       };
     });
-  }, [current, slotChoices]);
+
+    return withSlots.map((stop) => {
+      if (!stop.altRestaurants || stop.altRestaurants.length === 0) return stop;
+      const mealKey = `d${current.day}:${stop.id}:${stop.activeOptionId || 'base'}`;
+      const alts = stop.altRestaurants.map(normalizeAlt);
+      const chosen = swapped[mealKey] && alts.find((a) => a.id === swapped[mealKey]);
+      if (!chosen) return { ...stop, mealKey, isSwapped: false, altList: alts };
+      const original = mainFromStop(stop);
+      return {
+        ...stop,
+        title: chosen.name,
+        jpName: chosen.jpName,
+        coords: chosen.coords || stop.coords,
+        summary: `🔄 메인 식당 변경: ${chosen.name} — ${chosen.note}. (원래 메인이던 "${original.name}"은 아래 대안 목록에서 언제든 다시 고를 수 있어요!)`,
+        recommendedMenus: chosen.menu ? [chosen.menu] : [],
+        tips: [`🚶 위치·거리: ${chosen.walk}`, `🏷️ ${chosen.tag}`],
+        highlight: null,
+        verifiedTag: null,
+        quickLinks: null,
+        mealKey,
+        isSwapped: true,
+        altList: [original, ...alts.filter((a) => a.id !== chosen.id)],
+      };
+    });
+  }, [current, slotChoices, swapped]);
+
+  const dayHasAlts = resolvedStops.some((s) => s.altList && s.altList.length > 0);
+  const dayStarCount = resolvedStops.reduce(
+    (n, s) => n + (s.mealKey ? (starred[s.mealKey] || []).filter((id) => s.altList.some((a) => a.id === id)).length : 0),
+    0,
+  );
 
   return (
     <div className="space-y-4">
@@ -157,6 +283,33 @@ export function DayTab({ selectedDay, setSelectedDay, onCopy, onOpenPlace, onOpe
         </section>
       )}
 
+      {/* Restaurant Candidate Utilities: starred-only filter & reset */}
+      {dayHasAlts && (
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-3 shadow-sm border border-amber-200/80">
+          <button
+            type="button"
+            onClick={() => setShowStarredOnly((v) => !v)}
+            aria-pressed={showStarredOnly}
+            className={`min-h-[36px] inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-extrabold border transition cursor-pointer ${
+              showStarredOnly
+                ? 'bg-amber-400 text-amber-950 border-amber-500 shadow-xs'
+                : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+            }`}
+          >
+            <Star className={`w-4 h-4 ${showStarredOnly ? 'fill-amber-950' : ''}`} />
+            ★ 고려중 후보만 보기 ({dayStarCount})
+          </button>
+          <button
+            type="button"
+            onClick={resetRestaurantChoices}
+            className="min-h-[36px] ml-auto inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[12.5px] font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            식당 선택 초기화
+          </button>
+        </div>
+      )}
+
       {/* Interactive Day Route Map with Numbered Pins & Multi-Select Alternatives */}
       <DayRouteMap day={current.day} stops={resolvedStops} />
 
@@ -168,9 +321,28 @@ export function DayTab({ selectedDay, setSelectedDay, onCopy, onOpenPlace, onOpe
             <article
               key={`${stop.id}-${stop.activeOptionId || 'base'}`}
               className={`rounded-2xl bg-white p-4 shadow-sm border ${
-                stop.isCustomOption ? 'border-emerald-300 ring-1 ring-emerald-100' : 'border-slate-200/70'
+                stop.isSwapped
+                  ? 'border-amber-300 ring-1 ring-amber-100'
+                  : stop.isCustomOption
+                    ? 'border-emerald-300 ring-1 ring-emerald-100'
+                    : 'border-slate-200/70'
               }`}
             >
+              {stop.isSwapped && (
+                <div className="mb-2 flex items-center justify-end gap-1.5">
+                  <span className="inline-flex items-center rounded-lg bg-amber-100 border border-amber-300 px-2 py-1 text-[11.5px] font-extrabold text-amber-900">
+                    [메인 변경됨]
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => restoreMain(stop.mealKey)}
+                    className="min-h-[36px] inline-flex items-center gap-1 rounded-lg bg-white border border-slate-300 px-2.5 py-1 text-[12px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    원래대로 복원
+                  </button>
+                </div>
+              )}
               {/* Per-Timeslot Option Switcher right inside the card! */}
               {stop.slotOptions && stop.slotOptions.length > 1 && (
                 <div className="mb-3 rounded-xl bg-slate-50 p-2 border border-slate-200/70">
@@ -331,43 +503,77 @@ export function DayTab({ selectedDay, setSelectedDay, onCopy, onOpenPlace, onOpe
               <PlaceActions jpName={stop.jpName} onCopy={onCopy} />
 
               {/* Walking-Distance Alternative Restaurants (Click to open full details in 장소·맛집!) */}
-              {stop.altRestaurants && stop.altRestaurants.length > 0 && (
+              {stop.altList && stop.altList.length > 0 && (() => {
+                const sorted = [...stop.altList].sort(
+                  (a, b) => Number(isStarred(stop.mealKey, b.id)) - Number(isStarred(stop.mealKey, a.id)),
+                );
+                const visible = showStarredOnly ? sorted.filter((r) => isStarred(stop.mealKey, r.id)) : sorted;
+                return (
                 <div className="mt-3 pt-3 border-t border-dashed border-orange-200 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[12.5px] font-extrabold text-orange-900">
-                      🔄 도보권 대체 맛집 선택지 (터치하면 상세 정보로 이동)
+                      🔄 도보권 대체 맛집 (☆ 찜 · 🔄 메인으로 교체)
                     </span>
                   </div>
-                  {stop.altRestaurants.map((rest) => (
+                  {visible.length === 0 && (
+                    <div className="rounded-xl bg-slate-50 border border-dashed border-slate-200 px-3 py-2.5 text-[12.5px] text-slate-500">
+                      이 식사에는 아직 ★ 표시한 후보가 없어요.
+                    </div>
+                  )}
+                  {visible.map((rest) => {
+                    const on = isStarred(stop.mealKey, rest.id);
+                    return (
                     <div
-                      key={rest.jpName}
-                      className="rounded-xl bg-orange-50/50 border border-orange-200/60 p-3 space-y-1.5"
+                      key={rest.id}
+                      className={`rounded-xl p-3 space-y-1.5 border ${
+                        on ? 'bg-amber-50 border-amber-400 ring-1 ring-amber-200' : 'bg-orange-50/50 border-orange-200/60'
+                      }`}
                     >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                          <span className="inline-flex items-center rounded-md bg-orange-600 px-2 py-0.5 text-[11px] font-bold text-white">
+                            🚶 {rest.walk}
+                          </span>
+                          <span className="inline-flex items-center rounded-md bg-white border border-orange-200 px-2 py-0.5 text-[11px] font-bold text-orange-800">
+                            {rest.tag}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => toggleStar(stop.mealKey, rest.id)}
+                            aria-pressed={on}
+                            aria-label={on ? '찜 해제' : '유력 후보로 찜'}
+                            className={`min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg border text-[18px] leading-none cursor-pointer transition ${
+                              on ? 'bg-amber-400 border-amber-500 text-amber-950' : 'bg-white border-slate-200 text-slate-400 hover:bg-amber-50'
+                            }`}
+                          >
+                            {on ? '★' : '☆'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => swapToMain(stop.mealKey, rest)}
+                            className="min-h-[36px] inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 text-[12px] font-extrabold text-white hover:bg-slate-700 cursor-pointer"
+                          >
+                            <ArrowLeftRight className="w-3.5 h-3.5" />
+                            {rest.isOriginalMain ? '되돌리기' : '메인으로'}
+                          </button>
+                        </div>
+                      </div>
                       <button
                         type="button"
                         onClick={() => onOpenPlace && onOpenPlace(rest.jpName, current.day)}
                         className="w-full text-left group cursor-pointer"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="inline-flex items-center rounded-md bg-orange-600 px-2 py-0.5 text-[11px] font-bold text-white">
-                              🚶 {rest.walk}
-                            </span>
-                            <span className="inline-flex items-center rounded-md bg-white border border-orange-200 px-2 py-0.5 text-[11px] font-bold text-orange-800">
-                              {rest.tag}
-                            </span>
-                          </div>
-                          <span className="inline-flex items-center gap-0.5 rounded-md bg-orange-100 px-2 py-0.5 text-[11.5px] font-extrabold text-orange-800 group-hover:bg-orange-200">
-                            상세 보기
-                            <ChevronRight className="w-3.5 h-3.5" />
-                          </span>
-                        </div>
                         <div className="text-[14.5px] font-bold text-slate-900 leading-snug group-hover:text-blue-700 transition">
                           {rest.name}
                         </div>
                         <div className="text-[12px] text-slate-500 break-all">🇯🇵 {rest.jpName}</div>
-                        <div className="text-[13px] text-slate-700 leading-[1.5] mt-1">
-                          ★ {rest.menu}
+                        <div className="text-[13px] text-slate-700 leading-[1.5] mt-1 line-clamp-3">
+                          🍴 {rest.menu}
+                        </div>
+                        <div className="mt-1 inline-flex items-center gap-0.5 text-[11.5px] font-extrabold text-orange-700 group-hover:text-blue-700">
+                          상세 보기 <ChevronRight className="w-3.5 h-3.5" />
                         </div>
                       </button>
 
@@ -391,9 +597,11 @@ export function DayTab({ selectedDay, setSelectedDay, onCopy, onOpenPlace, onOpe
                         </a>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
-              )}
+                );
+              })()}
 
               {/* Alternate / Linked Places Quick Actions (Click to jump to 장소·맛집 detail!) */}
               {stop.altPlaces && stop.altPlaces.length > 0 && (
@@ -463,6 +671,26 @@ export function DayTab({ selectedDay, setSelectedDay, onCopy, onOpenPlace, onOpe
           );
         })}
       </div>
+
+      {toast && (
+        <div className="fixed left-1/2 -translate-x-1/2 bottom-24 z-50 w-[calc(100%-2rem)] max-w-md">
+          <div role="status" className="flex items-center justify-between gap-3 rounded-xl bg-slate-900 px-4 py-3 text-[13px] font-bold text-white shadow-lg">
+            <span className="min-w-0">{toast.message}</span>
+            {toast.undo && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSwapped(toast.undo);
+                  setToast(null);
+                }}
+                className="min-h-[36px] shrink-0 rounded-lg bg-amber-400 px-3 text-[12.5px] font-extrabold text-amber-950 hover:bg-amber-300 cursor-pointer"
+              >
+                실행 취소
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
