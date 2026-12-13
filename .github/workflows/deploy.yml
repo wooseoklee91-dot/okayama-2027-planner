@@ -26,6 +26,15 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate AI audio files (edge-tts)
+        continue-on-error: true
+        run: |
+          pip install --quiet edge-tts
+          python scripts/generate_audio.py
       - name: Build
         run: npm run build
       - name: Setup Pages

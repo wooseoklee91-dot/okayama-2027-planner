@@ -185,7 +185,7 @@ export function DayRouteMap({ day, stops }) {
     });
 
     stops.forEach((s) => {
-      (s.altRestaurants || []).forEach((r, idx) => {
+      (s.altList || s.altRestaurants || []).forEach((r, idx) => {
         pushUnique({
           uid: `rest-${s.id}-${idx}`,
           kind: 'restaurant',

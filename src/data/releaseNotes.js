@@ -1,7 +1,17 @@
-export const APP_VERSION = 'v1.20.4';
-export const LAST_UPDATED = '2026-12-10';
+export const APP_VERSION = 'v1.20.6';
+export const LAST_UPDATED = '2026-12-12';
 
 export const RELEASE_NOTES = [
+  {
+    version: 'v1.20.6',
+    date: '2026-12-12',
+    title: 'AI 성우 오디오 가이드(이야기 6편·일본어 30선), ETC 주말할인·수영복 쇼핑 동기화',
+    changes: [
+      '이야기 탭 6편 전용 AI 성우 음성 미니 플레이어(StoryAudioPlayer.jsx · edge-tts ko-KR-SunHiNeural) 탑재: ±10초, 슬라이더, 0.85x–1.3x 배속 저장, 정제 대본(audioNarration.js) 자동 폴백',
+      '실전 일본어 30선 AI 원어민 음성(ja-JP-NanamiNeural) + 🗣️ 보통(1.0x) / 🐢 천천히(0.75x) 속도 토글 & jp-15(〇〇→岡山) 자연 발음 반영',
+      'ETC 카드 대여(330엔 · 주말할인 왕복 2,320엔, 일반 대비 650엔 절약) 전체 통일, Day 3 난코 주유 화선 funFact 추가, 슈퍼 스포츠 제비오 오카야마 신보점 & 메가스포츠 강습 수영복·면세 정보 반영',
+    ],
+  },
   {
     version: 'v1.20.4',
     date: '2026-12-10',

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, BookOpen, ExternalLink, HelpCircle, Sparkles, Square, Volume2 } from 'lucide-react';
+import { ArrowLeft, BookOpen, ExternalLink, HelpCircle, Sparkles } from 'lucide-react';
 import { REGION_GUIDES } from '../data/regionGuides';
+import { StoryAudioPlayer } from './StoryAudioPlayer';
 
 export function StoryGuideTab({ focusDay, onReturnToDay }) {
   const [selectedId, setSelectedId] = useState(() => {
@@ -12,7 +13,7 @@ export function StoryGuideTab({ focusDay, onReturnToDay }) {
   });
   const [largeText, setLargeText] = useState(false);
   const [revealedQuizzes, setRevealedQuizzes] = useState({});
-  const [speakingId, setSpeakingId] = useState(null);
+  const [activeAudioId, setActiveAudioId] = useState(null);
 
   useEffect(() => {
     if (focusDay) {
@@ -21,47 +22,8 @@ export function StoryGuideTab({ focusDay, onReturnToDay }) {
     }
   }, [focusDay]);
 
-  useEffect(() => {
-    return () => {
-      try {
-        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-        }
-      } catch {
-        // ignore
-      }
-    };
-  }, []);
-
   const visibleGuides =
     selectedId === 'all' ? REGION_GUIDES : REGION_GUIDES.filter((g) => g.id === selectedId);
-
-  const toggleSpeak = (guide) => {
-    try {
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-      if (speakingId === guide.id) {
-        window.speechSynthesis.cancel();
-        setSpeakingId(null);
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const fullText = [
-        `${guide.dayLabel}, ${guide.region}. ${guide.subtitle}.`,
-        guide.overview,
-        ...guide.historyStories.map((s) => `${s.title}. ${s.body}`),
-        `알고 보면 재밌는 포인트. ${guide.funFacts.join(' ')}`,
-      ].join(' ');
-      const utter = new SpeechSynthesisUtterance(fullText);
-      utter.lang = 'ko-KR';
-      utter.rate = 0.95;
-      utter.onstart = () => setSpeakingId(guide.id);
-      utter.onend = () => setSpeakingId(null);
-      utter.onerror = () => setSpeakingId(null);
-      window.speechSynthesis.speak(utter);
-    } catch {
-      setSpeakingId(null);
-    }
-  };
 
   const toggleQuiz = (id) => {
     setRevealedQuizzes((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -93,7 +55,7 @@ export function StoryGuideTab({ focusDay, onReturnToDay }) {
             </h2>
             <p className="mt-1 text-[13px] text-amber-50 leading-relaxed">
               할머니·부모님·4남매가 여행 전 미리 읽어보고, 기차나 차 안에서는{' '}
-              <strong className="text-white">🔊 읽어주기</strong>로 오디오 가이드처럼 함께 들어요!
+              <strong className="text-white">🎧 오디오 가이드 듣기 (AI 음성)</strong>로 함께 들어요!
             </p>
           </div>
           <button
@@ -145,7 +107,6 @@ export function StoryGuideTab({ focusDay, onReturnToDay }) {
       {/* Story Cards */}
       <div className="space-y-5">
         {visibleGuides.map((guide) => {
-          const isSpeaking = speakingId === guide.id;
           const isRevealed = !!revealedQuizzes[guide.id];
 
           return (
@@ -154,39 +115,36 @@ export function StoryGuideTab({ focusDay, onReturnToDay }) {
               className="rounded-2xl bg-white p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4"
             >
               {/* Header */}
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <span className="inline-flex items-center rounded-lg bg-orange-50 px-2.5 py-0.5 text-[12px] font-extrabold text-orange-700">
-                    {guide.dayLabel}
-                  </span>
-                  <h3 className="mt-1.5 text-[18px] font-extrabold text-slate-900 leading-snug">
-                    {guide.emoji} {guide.region}
-                  </h3>
-                  <p className="mt-0.5 text-[13px] font-semibold text-slate-500 leading-snug">
-                    {guide.subtitle}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => toggleSpeak(guide)}
-                  className={`shrink-0 inline-flex items-center gap-1 rounded-xl px-3 py-2 text-[12.5px] font-extrabold border transition cursor-pointer ${
-                    isSpeaking
-                      ? 'bg-rose-600 text-white border-rose-600'
-                      : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
-                  }`}
-                >
-                  {isSpeaking ? (
-                    <>
-                      <Square className="w-3.5 h-3.5 fill-current" />
-                      <span>멈추기</span>
-                    </>
-                  ) : (
-                    <>
-                      <Volume2 className="w-3.5 h-3.5" />
-                      <span>읽어주기</span>
-                    </>
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="inline-flex items-center rounded-lg bg-orange-50 px-2.5 py-0.5 text-[12px] font-extrabold text-orange-700">
+                      {guide.dayLabel}
+                    </span>
+                    <h3 className="mt-1.5 text-[18px] font-extrabold text-slate-900 leading-snug">
+                      {guide.emoji} {guide.region}
+                    </h3>
+                    <p className="mt-0.5 text-[13px] font-semibold text-slate-500 leading-snug">
+                      {guide.subtitle}
+                    </p>
+                  </div>
+                  {activeAudioId !== guide.id && (
+                    <StoryAudioPlayer
+                      guide={guide}
+                      isActive={false}
+                      onActivate={setActiveAudioId}
+                      onDeactivate={() => setActiveAudioId(null)}
+                    />
                   )}
-                </button>
+                </div>
+                {activeAudioId === guide.id && (
+                  <StoryAudioPlayer
+                    guide={guide}
+                    isActive
+                    onActivate={setActiveAudioId}
+                    onDeactivate={() => setActiveAudioId(null)}
+                  />
+                )}
               </div>
 
               {/* 1. Regional Overview */}

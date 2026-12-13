@@ -1,12 +1,32 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Copy, Maximize2, Search, Volume2, X } from 'lucide-react';
 import { JAPANESE_PHRASES, PHRASE_CATEGORIES } from '../data/japanesePhrases';
+import { cleanJapaneseForSpeech, pickBestBrowserVoice } from '../utils/audioNarration';
 
 export function JapaneseTab({ onCopy }) {
   const [category, setCategory] = useState('전체');
   const [query, setQuery] = useState('');
   const [showcard, setShowcard] = useState(null);
   const [speakingId, setSpeakingId] = useState(null);
+  const [slowMode, setSlowMode] = useState(false);
+  const audioRef = useRef(null);
+
+  const stopAudio = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.src = '';
+      audioRef.current = null;
+    }
+    try {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => () => stopAudio(), []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -22,16 +42,19 @@ export function JapaneseTab({ onCopy }) {
     });
   }, [category, query]);
 
-  const handleSpeak = (item) => {
+  const speakFallback = (item, rate) => {
     try {
       if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
         onCopy(item.jp);
+        setSpeakingId(null);
         return;
       }
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(item.jp.replace(/〇〇/g, ''));
+      const utter = new SpeechSynthesisUtterance(cleanJapaneseForSpeech(item.jp));
       utter.lang = 'ja-JP';
-      utter.rate = 0.9;
+      utter.rate = rate;
+      const voice = pickBestBrowserVoice('ja');
+      if (voice) utter.voice = voice;
       utter.onstart = () => setSpeakingId(item.id);
       utter.onend = () => setSpeakingId(null);
       utter.onerror = () => setSpeakingId(null);
@@ -41,15 +64,51 @@ export function JapaneseTab({ onCopy }) {
     }
   };
 
+  const handleSpeak = (item) => {
+    stopAudio();
+    const rate = slowMode ? 0.75 : 1.0;
+    const audio = new Audio(`./audio/phrases/${item.id}.mp3`);
+    audio.playbackRate = rate;
+    audioRef.current = audio;
+    setSpeakingId(item.id);
+
+    audio.addEventListener('ended', () => {
+      if (audioRef.current === audio) audioRef.current = null;
+      setSpeakingId(null);
+    });
+    audio.addEventListener('error', () => {
+      if (audioRef.current === audio) audioRef.current = null;
+      speakFallback(item, rate);
+    });
+    audio.play().catch(() => {
+      if (audioRef.current === audio) audioRef.current = null;
+      speakFallback(item, rate);
+    });
+  };
+
   return (
     <div className="space-y-4">
       {/* Intro Banner */}
       <div className="rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-700 p-4 text-white shadow-sm">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-[17px] font-extrabold tracking-tight">🇯🇵 실전 필수 일본어 30선</h2>
-          <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11.5px] font-bold">
-            숫자 제외 · 7인 맞춤
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h2 className="text-[17px] font-extrabold tracking-tight">🇯🇵 실전 필수 일본어 30선</h2>
+            <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11.5px] font-bold">
+              숫자 제외 · 7인 맞춤
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSlowMode((v) => !v)}
+            aria-pressed={slowMode}
+            className={`rounded-xl px-3 py-1.5 text-[12px] font-extrabold border transition cursor-pointer ${
+              slowMode
+                ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-xs'
+                : 'bg-white/20 text-white border-white/40 hover:bg-white/30'
+            }`}
+          >
+            {slowMode ? '🐢 천천히 (0.75x)' : '🗣️ 보통 속도 (1.0x)'}
+          </button>
         </div>
         <p className="mt-1.5 text-[13px] text-blue-50 leading-relaxed">
           숫자 표현은 과감히 빼고, 식당·신면세·렌트카·주유소·수영장·긴급상황에서 바로 꺼내 쓰는 딱 30문장만 모았습니다.{' '}

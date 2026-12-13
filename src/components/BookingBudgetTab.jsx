@@ -286,7 +286,7 @@ export function BookingBudgetTab({ onCopy }) {
 
           <BudgetRow
             label="2/13(토) 1일 렌트카 · 고속도로 · 주유비"
-            sub="닛폰 7인승 12,174엔 + 후쿠야마 고속도로 3,300엔 + 주유 약 2,000엔"
+            sub="닛폰 7인승 12,174엔 + ETC 카드 330엔·주말할인 2,320엔(일반 대비 650엔 절약) + 주유 약 2,000엔"
             value={budget.rentalGasJpy}
             rate={budget.ratePer100}
             onChange={(v) => updateNum('rentalGasJpy', v)}
