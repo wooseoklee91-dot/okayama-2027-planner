@@ -19,7 +19,7 @@ export function BookingChecklistTab({ onCopy }) {
           }`}
         >
           <Ticket className="w-4 h-4" />
-          <span>예약 · 예산</span>
+          <span>확정 예약·금액</span>
         </button>
         <button
           type="button"

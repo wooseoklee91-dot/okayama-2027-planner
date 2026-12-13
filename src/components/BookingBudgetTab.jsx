@@ -1,59 +1,16 @@
-import { useEffect, useState } from 'react';
-import { Copy, Phone, Calculator, RotateCcw } from 'lucide-react';
+import { Copy, Phone, CreditCard } from 'lucide-react';
 import { BOOKINGS } from '../data/tripData';
-
-const BUDGET_STORAGE_KEY = 'okayama_2027_budget_v1';
-
-const DEFAULT_BUDGET = {
-  ratePer100: 930,
-  prepaidKrw: 2866337,
-  ryokanJpy: 69650,
-  includeFamilyBath: true,
-  familyBathJpy: 2750,
-  rentalGasJpy: 17500,
-  marineLinerJpy: 14940,
-  foodJpy: 45000,
-  localTransitEtcJpy: 15000,
-};
 
 function fmt(num) {
   return Math.round(Number(num) || 0).toLocaleString('ko-KR');
 }
 
 export function BookingBudgetTab({ onCopy }) {
-  const [budget, setBudget] = useState(() => {
-    try {
-      const saved = localStorage.getItem(BUDGET_STORAGE_KEY);
-      if (saved) return { ...DEFAULT_BUDGET, ...JSON.parse(saved) };
-    } catch {
-      // ignore storage errors
-    }
-    return DEFAULT_BUDGET;
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(budget));
-    } catch {
-      // ignore storage errors
-    }
-  }, [budget]);
-
-  const updateNum = (key, raw) => {
-    const val = Math.max(0, Number(raw.replace(/[^0-9]/g, '')) || 0);
-    setBudget((prev) => ({ ...prev, [key]: val }));
-  };
-
-  const totalLocalJpy =
-    budget.ryokanJpy +
-    (budget.includeFamilyBath ? budget.familyBathJpy : 0) +
-    budget.rentalGasJpy +
-    budget.marineLinerJpy +
-    budget.foodJpy +
-    budget.localTransitEtcJpy;
-
-  const totalLocalKrw = Math.round((totalLocalJpy / 100) * budget.ratePer100);
-  const grandTotalKrw = budget.prepaidKrw + totalLocalKrw;
+  const prepaidKrw = 2866337;
+  const ryokanJpy = 69650;
+  const familyBathJpy = 2750;
+  const rentalJpy = 12174;
+  const confirmedLocalJpy = ryokanJpy + familyBathJpy + rentalJpy;
 
   return (
     <div className="space-y-5">
@@ -191,156 +148,64 @@ export function BookingBudgetTab({ onCopy }) {
         </div>
       </section>
 
-      {/* Real-time JPY/KRW Budget Calculator */}
+      {/* Confirmed Payment Totals Only */}
       <section className="rounded-2xl bg-white p-4 shadow-sm border border-slate-200/70 space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Calculator className="w-5 h-5 text-blue-600" />
-            <h2 className="text-[17px] font-extrabold text-slate-900">실시간 엔화·원화 예산 계산기</h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => setBudget(DEFAULT_BUDGET)}
-            className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1.5 text-[12.5px] font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            초기화
-          </button>
+        <div className="flex items-center gap-2">
+          <CreditCard className="w-5 h-5 text-blue-600" />
+          <h2 className="text-[17px] font-extrabold text-slate-900">지금까지 확정된 결제 금액</h2>
         </div>
 
         {/* Summary Banner */}
-        <div className="rounded-2xl bg-slate-900 p-4 text-white space-y-2">
-          <div className="flex items-center justify-between text-[13.5px] text-slate-300">
-            <span>지불 완료 (항공 + 호텔 5박)</span>
-            <span className="font-semibold text-white">{fmt(budget.prepaidKrw)}원</span>
-          </div>
-          <div className="flex items-center justify-between text-[13.5px] text-slate-300">
-            <span>현지 예상 지출 ({fmt(totalLocalJpy)}엔)</span>
-            <span className="font-semibold text-amber-300">{fmt(totalLocalKrw)}원</span>
-          </div>
-          <div className="pt-2 border-t border-slate-700 flex items-baseline justify-between">
-            <span className="text-[14.5px] font-bold text-slate-200">7인 총 여행 경비</span>
-            <span className="text-[22px] font-extrabold text-white tracking-tight">
-              {fmt(grandTotalKrw)}원
+        <div className="rounded-2xl bg-slate-900 p-4 text-white space-y-2.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-[13.5px] font-bold text-slate-300">사전 결제 완료 (원화)</span>
+            <span className="text-[20px] font-extrabold text-white tracking-tight">
+              {fmt(prepaidKrw)}원
             </span>
           </div>
-          <div className="text-right text-[12px] text-slate-400">
-            1인당 평균 약 {fmt(grandTotalKrw / 7)}원 (적용 환율 {fmt(budget.ratePer100)}원 / 100엔)
+          <div className="pt-2 border-t border-slate-700 flex items-baseline justify-between gap-2">
+            <span className="text-[13.5px] font-bold text-slate-300">현지 결제 확정 (엔화)</span>
+            <span className="text-[20px] font-extrabold text-amber-300 tracking-tight">
+              {fmt(confirmedLocalJpy)}엔
+            </span>
           </div>
         </div>
 
-        {/* Exchange Rate */}
-        <div className="rounded-xl bg-blue-50/70 p-3.5 border border-blue-100 flex items-center justify-between gap-3">
-          <div>
-            <div className="text-[14px] font-bold text-slate-900">적용 환율 (100엔당 원화)</div>
-            <div className="text-[12px] text-slate-500">실시간으로 전체 원화 환산 반영</div>
+        {/* Confirmed Breakdown */}
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-emerald-50/70 p-3 border border-emerald-200/70">
+            <div className="min-w-0">
+              <div className="text-[14px] font-bold text-slate-900">대한항공 7인 + 호텔 아베스트 그란데 5박</div>
+              <div className="text-[12px] text-emerald-800 mt-0.5">NOL·여기어때 사전 결제 완료</div>
+            </div>
+            <span className="shrink-0 text-[14.5px] font-extrabold text-emerald-900">{fmt(prepaidKrw)}원</span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <input
-              type="text"
-              inputMode="numeric"
-              value={budget.ratePer100}
-              onChange={(e) => updateNum('ratePer100', e.target.value)}
-              className="w-20 rounded-lg bg-white border border-blue-200 px-2.5 py-2 text-right text-[15px] font-bold text-slate-900"
-            />
-            <span className="text-[13.5px] font-bold text-slate-700">원</span>
-          </div>
-        </div>
 
-        {/* Editable JPY Items */}
-        <div className="space-y-3">
-          <BudgetRow
-            label="치쿠테이 료칸 1박 2식 (현지 결제)"
-            sub="입탕세 소액 별도"
-            value={budget.ryokanJpy}
-            rate={budget.ratePer100}
-            onChange={(v) => updateNum('ryokanJpy', v)}
-          />
-
-          {/* Family Bath Toggle */}
           <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 border border-slate-200/70">
-            <label className="flex items-center gap-2.5 cursor-pointer min-w-0">
-              <input
-                type="checkbox"
-                checked={budget.includeFamilyBath}
-                onChange={(e) =>
-                  setBudget((prev) => ({ ...prev, includeFamilyBath: e.target.checked }))
-                }
-                className="w-5 h-5 rounded accent-blue-600 shrink-0"
-              />
-              <div className="min-w-0">
-                <div className="text-[14.5px] font-bold text-slate-900">치쿠테이 전세 가족탕 (45분)</div>
-                <div className="text-[12.5px] text-slate-500">
-                  {fmt(budget.familyBathJpy)}엔 (약 {fmt((budget.familyBathJpy / 100) * budget.ratePer100)}원)
-                </div>
-              </div>
-            </label>
-            <span
-              className={`shrink-0 rounded-lg px-2.5 py-1 text-[12px] font-bold ${
-                budget.includeFamilyBath ? 'bg-blue-100 text-blue-700' : 'bg-slate-200 text-slate-500'
-              }`}
-            >
-              {budget.includeFamilyBath ? '포함' : '제외'}
-            </span>
+            <div className="min-w-0">
+              <div className="text-[14px] font-bold text-slate-900">유노고 온천 치쿠테이 1박 2식 (2/14)</div>
+              <div className="text-[12px] text-slate-500 mt-0.5">현지 결제 · 입탕세 소액 별도</div>
+            </div>
+            <span className="shrink-0 text-[14.5px] font-extrabold text-slate-900">{fmt(ryokanJpy)}엔</span>
           </div>
 
-          <BudgetRow
-            label="2/13(토) 1일 렌트카 · 고속도로 · 주유비"
-            sub="닛폰 7인승 12,174엔 + ETC 카드 330엔·주말할인 2,320엔(일반 대비 650엔 절약) + 주유 약 2,000엔"
-            value={budget.rentalGasJpy}
-            rate={budget.ratePer100}
-            onChange={(v) => updateNum('rentalGasJpy', v)}
-          />
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 border border-slate-200/70">
+            <div className="min-w-0">
+              <div className="text-[14px] font-bold text-slate-900">치쿠테이 전세 가족탕 45분 (20:00 확정)</div>
+              <div className="text-[12px] text-slate-500 mt-0.5">현지 결제 확정</div>
+            </div>
+            <span className="shrink-0 text-[14.5px] font-extrabold text-slate-900">{fmt(familyBathJpy)}엔</span>
+          </div>
 
-          <BudgetRow
-            label="다카마쓰 마린라이너 7인 왕복"
-            sub="어른 3 + 초등 3 반값 + 만 5세 무료"
-            value={budget.marineLinerJpy}
-            rate={budget.ratePer100}
-            onChange={(v) => updateNum('marineLinerJpy', v)}
-          />
-
-          <BudgetRow
-            label="식비 · 장보기 · 간식 (6박 7일)"
-            sub="점심 외식 + 데파치카/이온/드럭스토어"
-            value={budget.foodJpy}
-            rate={budget.ratePer100}
-            onChange={(v) => updateNum('foodJpy', v)}
-          />
-
-          <BudgetRow
-            label="기타 교통비 · 입장료 · 잡비"
-            sub="공항 리무진·구라시키·노면전차·입장료"
-            value={budget.localTransitEtcJpy}
-            rate={budget.ratePer100}
-            onChange={(v) => updateNum('localTransitEtcJpy', v)}
-          />
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 border border-slate-200/70">
+            <div className="min-w-0">
+              <div className="text-[14px] font-bold text-slate-900">닛폰 렌트카 7인승 YL 1일 (2/13)</div>
+              <div className="text-[12px] text-slate-500 mt-0.5">CDW+NOC+주니어시트 포함 · ETC 카드 330엔 요청 회신 대기</div>
+            </div>
+            <span className="shrink-0 text-[14.5px] font-extrabold text-slate-900">{fmt(rentalJpy)}엔</span>
+          </div>
         </div>
       </section>
-    </div>
-  );
-}
-
-function BudgetRow({ label, sub, value, rate, onChange }) {
-  const krw = Math.round((value / 100) * rate);
-  return (
-    <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 border border-slate-200/70">
-      <div className="min-w-0">
-        <div className="text-[14.5px] font-bold text-slate-900 leading-snug">{label}</div>
-        <div className="text-[12px] text-slate-500 mt-0.5">
-          {sub} · 약 {fmt(krw)}원
-        </div>
-      </div>
-      <div className="flex items-center gap-1 shrink-0">
-        <input
-          type="text"
-          inputMode="numeric"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="w-24 rounded-lg bg-white border border-slate-200 px-2.5 py-2 text-right text-[14.5px] font-bold text-slate-900"
-        />
-        <span className="text-[13px] font-bold text-slate-600">엔</span>
-      </div>
     </div>
   );
 }

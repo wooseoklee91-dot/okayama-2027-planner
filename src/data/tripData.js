@@ -67,6 +67,7 @@ export const DAYS = [
         boardAt: '공항 1층 도착 로비 밖 [2번 승강장] (오카야마역 서쪽출구 · 岡山駅西口행)',
         timetable: '대한항공 KE2185(10:10 착) 입국 수속 맞춰 연계 출발 (약 30분 소요)',
         fare: '성인 1,000엔 · 초등 500엔 · 만5세 무료 = 7인 4,500엔 (발매기 종이표)',
+        liveMap: { origin: 'Okayama Momotaro Airport', destination: 'Okayama Station West Exit', travelmode: 'transit', label: '구글 실시간 버스 시간표' },
       },
       {
         route: '오카야마역 서쪽 출구 → 호텔 아베스트 그란데',
@@ -81,6 +82,7 @@ export const DAYS = [
         boardAt: '오카야마역 동쪽 출구 앞 [오카야마에키마에(岡山駅前)] 정류장 (출발은 히가시야마(東山)행 탑승! · 되돌아올 땐 모두 오카야마에키마에(岡山駅前)행)',
         timetable: '약 6분 간격 수시 운행 (전 구간 18–20분 이내)',
         fare: '1일권 성인 400엔 · 초등 200엔 · 만 5세 무료(유료 1인당 1명) = 7인 1,800엔 (3회 이상 탑승 시 720×3=2,160엔보다 이득 · 역 앞 [동쪽출구 버스 종합안내소] 사전 구매 또는 첫 하차 시 기사님께 현금 구입 후 날짜 스크래치!)',
+        liveMap: { origin: 'Okayama-ekimae Station', destination: 'Higashiyama Okaden Museum Station', travelmode: 'transit', label: '구글 실시간 노면전차 시간표' },
       },
     ],
     stops: [
@@ -264,6 +266,7 @@ export const DAYS = [
         boardAt: 'JR 오카야마역 재래선 [1·2번 승강장] (일부 3·4번 · 전광판 확인)',
         timetable: '시간당 3–4편 (약 15분 간격 수시 운행 · 약 17분 소요 · 09:30–10:00 출발 추천)',
         fare: '성인 330엔 · 초등 160엔 · 만5세 무료 = 7인 편도 1,470엔 (발매기 종이표)',
+        liveMap: { origin: 'Okayama Station', destination: 'Kurashiki Station', travelmode: 'transit', label: '구글 실시간 전철 시간표' },
       },
       {
         route: '구라시키역 ↔ 미관지구 · 이키모노 · 아리오/아울렛',
@@ -278,6 +281,7 @@ export const DAYS = [
         boardAt: 'JR 구라시키역 [1·2번 승강장] (오카야마(岡山) 방면)',
         timetable: '19:30–20:00대 약 15분 간격 (약 17분 소요 → 20:10 호텔 복귀)',
         fare: '7인 편도 1,470엔 (왕복 총 2,940엔)',
+        liveMap: { origin: 'Kurashiki Station', destination: 'Okayama Station', travelmode: 'transit', label: '구글 실시간 전철 시간표' },
       },
     ],
     stops: [
@@ -448,6 +452,7 @@ export const DAYS = [
         boardAt: 'JR 오카야마역 [5·6·8번 승강장] (세토오하시선(瀬戸大橋線) 다카마쓰(高松)행 · 전광판 확인)',
         timetable: '09:05(15호) · 09:33(17호) · 09:54(19호) (약 30분 간격 · 약 55분 소요)',
         fare: '성인 1,660엔 · 초등 830엔 · 만5세 무료 = 7인 편도 7,470엔 (왕복 14,940엔)',
+        liveMap: { origin: 'Okayama Station', destination: 'Takamatsu Station', travelmode: 'transit', label: '구글 실시간 마린라이너 시간표' },
       },
       {
         route: '다카마쓰역 → 리쓰린 공원 (체력 절약 추천)',
@@ -455,6 +460,7 @@ export const DAYS = [
         boardAt: '택시: 다카마쓰역 정문 승강장 / 전차: 고토덴 다카마쓰칫코역 → 리쓰린코엔(栗林公園)역',
         timetable: '택시 약 7–10분 / 고토덴 15분 간격(7분 탑승 + 도보 10분)',
         fare: '택시 대당 약 1,000–1,200엔 / 고토덴 성인 210엔·초등 110엔',
+        liveMap: { origin: 'Takamatsu Station', destination: 'Ritsurin Garden', travelmode: 'transit', label: '구글 실시간 전차·경로' },
       },
       {
         route: '우에하라야(리쓰린) → 다마모 공원 · 마루가메마치 · 심볼타워',
@@ -462,6 +468,7 @@ export const DAYS = [
         boardAt: '고토덴 리쓰린코엔(栗林公園)역 → 가와라마치(瓦町 · 마루가메) 2분 / 다카마쓰칫코(高松築港 · 다마모·심볼타워) 7분',
         timetable: '약 15분 간격 수시 운행',
         fare: '고토덴 성인 210엔 · 초등 110엔 (발매기 종이표)',
+        liveMap: { origin: 'Ritsurin-koen Station', destination: 'Takamatsu-Chikko Station', travelmode: 'transit', label: '구글 실시간 고토덴 시간표' },
       },
       {
         route: 'JR 다카마쓰역 → JR 오카야마역 (귀환)',
@@ -469,17 +476,18 @@ export const DAYS = [
         boardAt: 'JR 다카마쓰역 [주로 6번 승강장] (전광판 확인)',
         timetable: '19:10(58호) · 19:40(60호) (약 55분 소요 → 20:05 / 20:35 오카야마역 도착)',
         fare: '7인 편도 7,470엔',
+        liveMap: { origin: 'Takamatsu Station', destination: 'Okayama Station', travelmode: 'transit', label: '구글 실시간 귀환 시간표' },
       },
     ],
     stops: [
       {
         id: 'd3-train',
-        time: '09:10 → 10:05',
+        time: '08:40 호텔 출발 → 09:05 열차',
         category: '숙소·교통',
         title: 'JR 쾌속 마린라이너 → 다카마쓰역 (여유 출발)',
         jpName: '高松駅',
         coords: [34.3507, 134.0465],
-        summary: '저녁 19:30 귀환으로 일정이 여유로워져 아침에 쫓기지 않고 09:10~09:30 출발! 세토대교 바다 횡단 뷰, 7인 왕복 14,940엔(만 5세 무료).',
+        summary: '10:20 리쓰린 뱃놀이에 맞추려면 08:40 호텔 출발 → 09:05 마린라이너 15호 탑승(09:59 다카마쓰 도착)! 여유롭게 가려면 09:10 호텔 출발 → 09:33 마린라이너 17호 탑승(10:26 도착). (역 도보 4분 + 종이표 발권·승강장 이동 15~20분 감안 · 7인 왕복 14,940엔)',
         highlight: '7인 왕복 14,940엔',
         tips: [
           '시내 이동: 고토덴 전차(구간당 성인 210엔/초등 110엔 종이표) 또는 택시 2대(4명+3명) 분산 이동',
@@ -638,6 +646,7 @@ export const DAYS = [
         boardAt: '오카야마 IC → 후쿠야마히가시 IC(ETC 주말할인 1,160엔 · 75분) → 동물원 → 터널 경유 토모노우라(40분) → 도요나리 복귀(80분)',
         timetable: '08:40 출발 → 10:00 동물원 / 12:30 토모노우라 / 16:35 도요나리 수영 / 18:15 야키니쿠 / 19:45 반납',
         fare: 'ETC 카드 대여 330엔 권장 · 주말할인 왕복 2,320엔(+카드 330엔=2,650엔, 일반 3,300엔 대비 650엔 절약) · 동물원/수영장/야키니쿠 무료주차 · 토모노우라 2층 주차 약 450엔',
+        liveMap: { origin: 'Nippon Rent-A-Car Okayama Station East Exit', destination: 'Fukuyama Municipal Zoo', travelmode: 'driving', label: '구글 실시간 도로·소요시간' },
       },
       {
         route: '토모노우라 항구 ↔ 센스이지마 무인도 (해적선 페리)',
@@ -645,6 +654,7 @@ export const DAYS = [
         boardAt: '후쿠야마 시영 도선장 (현영 토모마치 카지 2층 주차장 도보 5분)',
         timetable: '약 20분 간격 수시 운항 · 편도 딱 5분 (※ 2월 도크점검·강풍 결항 여부 2/3 사전확인!)',
         fare: '왕복 성인 240엔 · 초등 120엔 · 만5세 무료(어른 1인당 1명) = 7인 왕복 단 1,080엔!',
+        liveMap: { origin: 'Fukuyama Municipal Ferry Terminal Tomonoura', destination: 'Sensuijima Island', travelmode: 'transit', label: '구글 실시간 페리·위치' },
       },
     ],
     stops: [
@@ -933,6 +943,7 @@ export const DAYS = [
         boardAt: 'JR 오카야마역 [10번 승강장] → JR 기비쓰역(약 15–19분) → 소나무 참배길 도보 10분',
         timetable: '일요일 오전 시간당 1–2편 (예: 09:30경 출발 / 기비쓰역 발 11:12경 복귀 — 도착 시 귀환 시간표 확인!)',
         fare: '성인 210엔 · 초등 100엔 · 만5세 무료 = 7인 왕복 단 1,860엔 (발매기 종이표)',
+        liveMap: { origin: 'Okayama Station', destination: 'Kibitsu Station', travelmode: 'transit', label: '구글 실시간 모모타로선 시간표' },
       },
       {
         route: '오카야마역 서쪽 출구 → 유노고 온천 관광안내소 (왕복 7석 확정!)',
@@ -1078,6 +1089,7 @@ export const DAYS = [
         boardAt: '오카야마역 동쪽 출구 앞 [오카야마에키마에(岡山駅前)] 정류장 → 3정거장 뒤 [시로시타(城下)] 하차 후 도보 10분',
         timetable: '낮 약 6분 간격 수시 운행 (탑승 4–8분 소요 · 14:40 출발 / 야경 후 17:55 귀환)',
         fare: '성인 160엔 · 초등 80엔 · 만5세 무료 = 7인 편도 720엔 (내릴 때 앞문 현금)',
+        liveMap: { origin: 'Okayama-ekimae Station', destination: 'Shiroshita Station Okayama', travelmode: 'transit', label: '구글 실시간 노면전차 시간표' },
       },
     ],
     stops: [
@@ -1199,6 +1211,7 @@ export const DAYS = [
         boardAt: '오카야마역 서쪽 출구 [21번 승강장] (만석 대비 08:55–09:00 미리 줄 서기 추천!)',
         timetable: '08:15 발(08:45 착) · ★09:15 발(09:45 착 — KE2186 11:55 출발 최적!)',
         fare: '성인 1,000엔 · 초등 500엔 · 만5세 무료 = 7인 4,500엔 (발매기 종이표)',
+        liveMap: { origin: 'Okayama Station West Exit', destination: 'Okayama Momotaro Airport', travelmode: 'transit', label: '구글 실시간 공항버스 시간표' },
       },
       {
         route: '오카야마 공항(OKJ) → 인천국제공항 T2(ICN)',
@@ -1390,6 +1403,8 @@ export const PLACES = [
   { id: 'p-kame', name: '카메노 라쿠엔 오카야마 (거북·파충류 전문숍)', jpName: '亀の楽園 岡山', category: '관광·체험', dayTag: '파충류 참고', walk: '오카야마시 남구 (차량 이동)', desc: '오카야마시 남구 파충류 전문숍(육지거북·수생거북·도마뱀·뱀). ※ 체험 카페 아님, 판매숍 구경용.' },
 
   // 관광·체험
+  { id: 'p-shinsaidaiji', name: '신사이다이지초스지 정류장 (세이키바시선 탑승지)', jpName: '新西大寺町筋停留場', category: '숙소·교통', dayTag: 'Day 1 노면전차', walk: '오모테초 아케이드 남쪽 끝 서쪽 도보 3분', hours: '약 6분 간격 수시 운행', budget: '노면전차 1일권 포함 (추가 요금 0엔)', desc: '오모테초 아케이드를 남쪽으로 산책한 뒤 세이키바시선 오카야마에키마에(岡山駅前)행 전차를 타는 정류장. 4정거장 뒤 니시카와 료쿠도코엔 하차 시 호텔 도보 3~4분!' },
+  { id: 'p-ritsurin-boat', name: '난코 주유 화선 승선장 (리쓰린 공원 뱃놀이)', jpName: '南湖周遊和船', category: '관광·체험', dayTag: 'Day 3 뱃놀이', walk: '리쓰린 공원 동문 매표소 인근 도보 3분', hours: '평일 09:00–16:00 (약 30분 소요 · 2월 정상 운항)', budget: '성인 850엔 · 초중생 420엔 · 만3세+ 유아 무료 (6명 1척 2,960엔 / 7명 2척 3,810엔)', desc: '리쓰린 공원 남호(南湖)를 전통 목조 나룻배로 30분간 유람하며 언월교(엔게쓰교)와 2월 매화를 감상하는 체험. 2027/01/01 사전 예약 오픈(087-833-7413).' },
   { id: 'p-okaden-higashiyama', name: '오카덴 히가시야마 차고지 & 오카덴 뮤지엄 (노면전차 종점)', jpName: '東山・おかでんミュージアム', aliases: ['東山車庫', 'おかでんミュージアム'], category: '관광·체험', dayTag: 'Day 1 메인 호핑', walk: '노면전차 히가시야마선 종점 [히가시야마(東山)] 하차 바로 앞 (오카야마역 18분)', hours: '차고지 외관 상시 / 뮤지엄 10:00–16:00 (화 정기휴관 · 수요일 임시휴관 2/3 사전확인)', budget: '차고지 외관 무료 (노면전차 1일권 7인 1,800엔) / 뮤지엄 내부 별도 성인 1,000·아동 500엔', desc: '오카야마 노면전차 히가시야마선 종점! 타마 전차·MOMO·차깅턴 전차 외관 인증샷 명소. 뮤지엄 내부에는 프라레일·나무 볼풀·마스코트 고양이 미우짱이 있어 아이들이 원하면 관람도 가능!' },
   { id: 'p-citymuseum', name: '오카야마 시티 박물관 (무료·실내)', jpName: '岡山シティミュージアム', category: '관광·체험', dayTag: 'Day 1 실내 옵션', walk: '오카야마역 서쪽 출구 직결', hours: '10:00–18:00 (월요일 휴관 → Day 1 수요일 OK!)', budget: '만 65세+ 어머님 & 초등 이하 4남매 전원 무료!', desc: '역 직결 실내 박물관. 65세+ 어머니(여권 제시)·초등 이하 전원 무료! 첫날 추위·비 걱정 없이 가볍게 관람.' },
   { id: 'p-nishikawa', name: '니시카와 녹도 공원 (도심 수로 산책로)', jpName: '西川緑道公園', category: '관광·체험', dayTag: 'Day 1 산책 · 새벽 러닝', walk: '호텔 도보 3분', hours: '24시간 개방 (무료)', desc: '호텔 바로 앞을 남북으로 가로지르는 총연장 2.4km 수로 공원! 첫날 가벼운 가족 산책은 물론 새벽 3–4km 조깅 코스로 최고.' },

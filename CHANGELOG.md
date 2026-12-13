@@ -1,5 +1,11 @@
 # Changelog — 2027 오카야마 7인 가족여행 플래너
 
+## v1.21.0 (2026-12-13)
+- **구글 실시간 전철·버스·도로 시간표 원터치 버튼 (`DayTab.jsx`, `tripData.js`)**: Day 1–7 전 이동수단 카드에 출발·도착지가 자동 입력된 구글맵 실시간 시간표/경로 버튼 추가
+- **일자별 현지 날씨 바로가기 & 교체 식당 지도 핀 강조 (`DayTab.jsx`, `DayRouteMap.jsx`)**: 일차 헤더 우측 `🌤️ 날씨` 버튼 + 메인 교체(`🔄 메인으로`) 시 지도 핀 앰버(`#D97706`) 색상 강조
+- **확정 결제 금액만 깔끔하게 표시 (`BookingBudgetTab.jsx`, `BookingChecklistTab.jsx`)**: 추정 예산 계산기 제거 → 사전 결제 완료(`2,866,337원`) + 현지 결제 확정(`84,574엔`)만 표시
+- **Day 3 출발 시각 명확화 & 미연결 장소 2건 복구**: `08:40 호텔 출발 → 09:05 열차` 구분 명시, `신사이다이지초스지 정류장`·`난코 주유 화선 승선장` `PLACES` 등록
+
 ## v1.20.6 (2026-12-12)
 - **이야기 6편 · 실전 일본어 30선 AI 성우 음성(edge-tts) & 정제 대본 폴백 구현**:
   - `StoryAudioPlayer.jsx`, `audioNarration.js`, `scripts/generate_audio.py`, `generate_audio.bat`, `.github/workflows/deploy.yml` 연동

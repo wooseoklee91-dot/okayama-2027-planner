@@ -30,7 +30,7 @@ function LeafletCanvas({ day, activePins }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const pinsKey = activePins
-    .map((p) => `${p.uid}-${p.kind}-${p.isCustomOption ? 'c' : 'b'}-${p.jpName}`)
+    .map((p) => `${p.uid}-${p.kind}-${p.isSwapped ? 's' : 'n'}-${p.isCustomOption ? 'c' : 'b'}-${p.jpName}`)
     .join('|');
 
   useEffect(() => {
@@ -73,9 +73,11 @@ function LeafletCanvas({ day, activePins }) {
 
         const bg =
           pin.kind === 'main'
-            ? pin.isCustomOption
-              ? '#059669'
-              : '#2563EB'
+            ? pin.isSwapped
+              ? '#D97706'
+              : pin.isCustomOption
+                ? '#059669'
+                : '#2563EB'
             : pin.kind === 'restaurant'
             ? '#EA580C'
             : '#7C3AED';
@@ -177,6 +179,7 @@ export function DayRouteMap({ day, stops }) {
         uid: `main-${s.id}-${s.activeOptionId || 'base'}`,
         kind: 'main',
         isCustomOption: s.isCustomOption,
+        isSwapped: Boolean(s.isSwapped),
         label: s.title.split('(')[0].trim(),
         jpName: s.jpName,
         subLabel: s.time,

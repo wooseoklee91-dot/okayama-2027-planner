@@ -9,6 +9,16 @@ const SLOT_CHOICES_KEY = 'okayama_2027_slot_choices_v1';
 const STARRED_KEY = 'okayama2027_starred_restaurants';
 const SWAPPED_KEY = 'okayama2027_swapped_meals';
 
+const DAY_WEATHER_QUERIES = {
+  1: { label: '오카야마 날씨', q: '오카야마 날씨' },
+  2: { label: '구라시키 날씨', q: '구라시키 날씨' },
+  3: { label: '다카마쓰 날씨', q: '다카마쓰 날씨' },
+  4: { label: '토모노우라 날씨', q: '후쿠야마 토모노우라 날씨' },
+  5: { label: '유노고 온천 날씨', q: '미마사카 유노고 온천 날씨' },
+  6: { label: '오카야마 날씨', q: '오카야마 날씨' },
+  7: { label: '오카야마 날씨', q: '오카야마 날씨' },
+};
+
 function loadJson(key, fallback) {
   try {
     const saved = localStorage.getItem(key);
@@ -219,14 +229,27 @@ export function DayTab({ selectedDay, setSelectedDay, onCopy, onOpenPlace, onOpe
 
       {/* Day Summary Header Card */}
       <div className="rounded-2xl bg-white p-4 shadow-sm border border-slate-200/70">
-        <div className="flex flex-wrap items-center gap-2 mb-1">
-          <span className="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-0.5 text-[12.5px] font-bold text-blue-700">
-            Day {current.day} · {current.date}
-          </span>
-          {current.badge && (
-            <span className="inline-flex items-center rounded-lg bg-amber-50 px-2.5 py-0.5 text-[12px] font-semibold text-amber-800">
-              {current.badge}
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-0.5 text-[12.5px] font-bold text-blue-700">
+              Day {current.day} · {current.date}
             </span>
+            {current.badge && (
+              <span className="inline-flex items-center rounded-lg bg-amber-50 px-2.5 py-0.5 text-[12px] font-semibold text-amber-800">
+                {current.badge}
+              </span>
+            )}
+          </div>
+          {DAY_WEATHER_QUERIES[current.day] && (
+            <a
+              href={`https://www.google.com/search?q=${encodeURIComponent(DAY_WEATHER_QUERIES[current.day].q)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-lg bg-sky-50 border border-sky-200 px-2.5 py-1 text-[11.5px] font-bold text-sky-800 hover:bg-sky-100 shrink-0"
+            >
+              <span>🌤️ {DAY_WEATHER_QUERIES[current.day].label}</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
           )}
         </div>
         <h2 className="text-[18px] font-extrabold text-slate-900 leading-snug">{current.theme}</h2>
@@ -277,6 +300,17 @@ export function DayTab({ selectedDay, setSelectedDay, onCopy, onOpenPlace, onOpe
                     <strong className="text-slate-900">💴 요금·팁:</strong> {tr.fare}
                   </div>
                 </div>
+                {tr.liveMap && (
+                  <a
+                    href={`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(tr.liveMap.origin)}&destination=${encodeURIComponent(tr.liveMap.destination)}&travelmode=${tr.liveMap.travelmode}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-white border border-sky-300 px-3 py-1.5 text-[12px] font-extrabold text-sky-800 hover:bg-sky-100 transition"
+                  >
+                    <span>{tr.liveMap.travelmode === 'driving' ? '🚗' : '🕒'} {tr.liveMap.label}</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                  </a>
+                )}
               </div>
             ))}
           </div>
