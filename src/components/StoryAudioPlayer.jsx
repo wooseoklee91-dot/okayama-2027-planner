@@ -180,7 +180,7 @@ export function StoryAudioPlayer({ guide, isActive, onActivate, onDeactivate }) 
         <span>🎧 오디오 가이드 듣기</span>
         <span className="inline-flex items-center gap-0.5 rounded-md bg-emerald-600 px-1.5 py-0.5 text-[10.5px] font-bold text-white">
           <Sparkles className="w-2.5 h-2.5" />
-          AI 음성
+          Gemini AI
         </span>
       </button>
     );
@@ -190,7 +190,7 @@ export function StoryAudioPlayer({ guide, isActive, onActivate, onDeactivate }) 
     <div className="w-full rounded-2xl bg-slate-900 text-white p-3.5 space-y-2.5 shadow-sm">
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1 text-[11.5px] font-bold text-emerald-300">
-          {mode === 'mp3' ? '✨ AI 성우 음성 재생 중' : '기기 기본 음성 (정제 대본)'}
+          {mode === 'mp3' ? '✨ Gemini AI 성우 (Aoede) 재생 중' : '기기 기본 음성 (정제 대본)'}
         </span>
         <button
           type="button"

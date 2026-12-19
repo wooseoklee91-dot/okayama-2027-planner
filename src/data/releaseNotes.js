@@ -1,7 +1,16 @@
-export const APP_VERSION = 'v1.23.0';
+export const APP_VERSION = 'v1.23.1';
 export const LAST_UPDATED = '2026-12-19';
 
 export const RELEASE_NOTES = [
+  {
+    version: 'v1.23.1',
+    date: '2026-12-19',
+    title: '이야기 탭 6편 성우를 Gemini 2.5 Flash TTS(Aoede · 도슨트톤)로 전면 교체',
+    changes: [
+      '이야기 탭 6편 전체(오카야마·구라시키·다카마쓰·토모노우라·유노고·고라쿠엔) 오디오 가이드를 따뜻한 Gemini 2.5 Flash TTS(Aoede) 음성 MP3로 교체 완료 (편당 0.8–1.2MB 경량 인코딩)',
+      '일본어 30선 중 jp-01~05도 Gemini TTS(Kore) 반영(API 일일 무료 한도 도달로 나머지 문장은 CI에서 기존 일본어 신경망 성우 자동 생성·유지)',
+    ],
+  },
   {
     version: 'v1.23.0',
     date: '2026-12-19',
