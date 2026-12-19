@@ -6,11 +6,13 @@ function fmt(num) {
 }
 
 export function BookingBudgetTab({ onCopy }) {
-  const prepaidKrw = 2866337;
+  const prepaidKrw = 1620700;
+  const apaJpy = 145500;
   const ryokanJpy = 69650;
   const familyBathJpy = 2750;
   const rentalJpy = 12174;
-  const confirmedLocalJpy = ryokanJpy + familyBathJpy + rentalJpy;
+  const etcCardJpy = 330;
+  const confirmedLocalJpy = apaJpy + ryokanJpy + familyBathJpy + rentalJpy + etcCardJpy;
 
   return (
     <div className="space-y-5">
@@ -175,10 +177,18 @@ export function BookingBudgetTab({ onCopy }) {
         <div className="space-y-2.5">
           <div className="flex items-center justify-between gap-3 rounded-xl bg-emerald-50/70 p-3 border border-emerald-200/70">
             <div className="min-w-0">
-              <div className="text-[14px] font-bold text-slate-900">대한항공 7인 + 호텔 아베스트 그란데 5박</div>
-              <div className="text-[12px] text-emerald-800 mt-0.5">NOL·여기어때 사전 결제 완료</div>
+              <div className="text-[14px] font-bold text-slate-900">대한항공 인천–오카야마 직항 7인</div>
+              <div className="text-[12px] text-emerald-800 mt-0.5">NOL 사전 결제 완료 (아베스트 1,245,637원 무상 취소 요청 중)</div>
             </div>
             <span className="shrink-0 text-[14.5px] font-extrabold text-emerald-900">{fmt(prepaidKrw)}원</span>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 border border-slate-200/70">
+            <div className="min-w-0">
+              <div className="text-[14px] font-bold text-slate-900">APA 신칸센구치 5박 3더블 (2/10–14 · 2/15)</div>
+              <div className="text-[12px] text-slate-500 mt-0.5">4박 118,500 + 1박 27,000 · 현지 결제 · 추가요금 0원</div>
+            </div>
+            <span className="shrink-0 text-[14.5px] font-extrabold text-slate-900">{fmt(apaJpy)}엔</span>
           </div>
 
           <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 border border-slate-200/70">
@@ -199,10 +209,10 @@ export function BookingBudgetTab({ onCopy }) {
 
           <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 border border-slate-200/70">
             <div className="min-w-0">
-              <div className="text-[14px] font-bold text-slate-900">닛폰 렌트카 7인승 YL 1일 (2/13)</div>
-              <div className="text-[12px] text-slate-500 mt-0.5">CDW+NOC+주니어시트 포함 · ETC 카드 330엔 요청 회신 대기</div>
+              <div className="text-[14px] font-bold text-slate-900">닛폰 렌트카 7인승 YL + ETC 카드 (2/13)</div>
+              <div className="text-[12px] text-slate-500 mt-0.5">12,174 + ETC 330엔 확정 · 20:30 반납 무료 연장 완료</div>
             </div>
-            <span className="shrink-0 text-[14.5px] font-extrabold text-slate-900">{fmt(rentalJpy)}엔</span>
+            <span className="shrink-0 text-[14.5px] font-extrabold text-slate-900">{fmt(rentalJpy + etcCardJpy)}엔</span>
           </div>
         </div>
       </section>

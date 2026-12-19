@@ -96,13 +96,13 @@ export function PlacesTab({ onCopy, placeFocus, onReturnToDay }) {
         </div>
         <ul className="space-y-1.5 text-[14px] text-amber-950/90 leading-[1.55]">
           <li>
-            <strong>🌅 아침:</strong> 마츠야·요시노야(05–11시, 300–600엔대) 어른 1–2명 테이크아웃 → 호텔 방 식사
+            <strong>🌅 아침:</strong> 오카야마 기무라야(<strong>06:00~</strong> · 도보 2–3분)·이온 1F(<strong>07:00~</strong>)·호텔 1F 로손(24시)·마츠야/코메다 (※ 호텔 조식 뷔페 제외)
           </li>
           <li>
             <strong>☀️ 점심:</strong> 회전 빠른 현지 맛집 외식 (우동·스시마루 오픈런·노무라·아즈마즈시)
           </li>
           <li>
-            <strong>🌙 저녁:</strong> 타카시마야(<strong>17:15–18:00 할인</strong>)·이온 스타일 1층(<strong>~23:00</strong>) 또는 <strong>호텔 도보 15분 7인 한상 가족식당 5선</strong>(벤베에·사치후쿠야·와코·미야마·아지노민게이)!
+            <strong>🌙 저녁:</strong> <strong>이온 스타일 1층 식품관</strong>(도보 3분 · <strong>17시~ 할인 / 20시+ 반액 · ~23:00</strong>) 또는 <strong>도보권 7인 한상 가족식당 5선</strong>(벤베에·사치후쿠야·와코·미야마·아지노민게이)!
           </li>
         </ul>
       </div>

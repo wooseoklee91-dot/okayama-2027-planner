@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Plus, Trash2, RotateCcw, CheckCircle2 } from 'lucide-react';
 import { INITIAL_CHECKLIST } from '../data/tripData';
 
-const CHECKLIST_KEY = 'okayama_2027_checklist_v2';
-const LEGACY_CHECKLIST_KEY = 'okayama_2027_checklist_v1';
+const CHECKLIST_KEY = 'okayama_2027_checklist_v3';
+const LEGACY_CHECKLIST_KEY = 'okayama_2027_checklist_v2';
 
 export function ChecklistTab() {
   const [items, setItems] = useState(() => {

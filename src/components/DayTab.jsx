@@ -506,7 +506,7 @@ export function DayTab({ selectedDay, setSelectedDay, onCopy, onOpenPlace, onOpe
                   className="mt-2.5 w-full flex items-center justify-center gap-1.5 rounded-xl bg-cyan-600 px-3.5 py-2.5 text-[13.5px] font-bold text-white hover:bg-cyan-700 active:scale-[0.98] transition cursor-pointer"
                 >
                   <Footprints className="w-4 h-4 shrink-0" />
-                  <span>🏃 아베스트 그란데 새벽 러닝 코스 & 🏊 수영장 안내 보기</span>
+                  <span>🏃 APA 신칸센구치 새벽 러닝 코스 & 🏊 수영장 안내 보기</span>
                   <ChevronRight className="w-4 h-4 shrink-0" />
                 </button>
               )}
