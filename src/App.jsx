@@ -109,14 +109,23 @@ export default function App() {
               </h1>
               <p className="text-[13px] font-semibold text-blue-700 mt-0.5">{TRIP_META.period}</p>
             </div>
-            <button
-              type="button"
-              onClick={() => setChangelogOpen(true)}
-              className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[12px] font-bold text-slate-700 hover:bg-slate-200 cursor-pointer"
-              title="업데이트 로그 보기"
-            >
-              {APP_VERSION}
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <a
+                href="https://fourons-hub.pages.dev"
+                className="rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-1 text-[12px] font-bold text-indigo-700 hover:bg-indigo-100 transition"
+                title="Fourons 허브로 이동"
+              >
+                🏡 허브
+              </a>
+              <button
+                type="button"
+                onClick={() => setChangelogOpen(true)}
+                className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[12px] font-bold text-slate-700 hover:bg-slate-200 cursor-pointer"
+                title="업데이트 로그 보기"
+              >
+                {APP_VERSION}
+              </button>
+            </div>
           </div>
 
           <p className="text-[12.5px] text-slate-600 mt-1 break-words">{TRIP_META.party}</p>
