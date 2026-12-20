@@ -178,7 +178,7 @@ export function BookingBudgetTab({ onCopy }) {
           <div className="flex items-center justify-between gap-3 rounded-xl bg-emerald-50/70 p-3 border border-emerald-200/70">
             <div className="min-w-0">
               <div className="text-[14px] font-bold text-slate-900">대한항공 인천–오카야마 직항 7인</div>
-              <div className="text-[12px] text-emerald-800 mt-0.5">NOL 사전 결제 완료 (아베스트 1,245,637원 무상 취소 요청 중)</div>
+              <div className="text-[12px] text-emerald-800 mt-0.5">NOL 결제 완료 (아베스트 12/20 무상 취소 서면 승인 · 여기어때 환불 신청 대기)</div>
             </div>
             <span className="shrink-0 text-[14.5px] font-extrabold text-emerald-900">{fmt(prepaidKrw)}원</span>
           </div>
