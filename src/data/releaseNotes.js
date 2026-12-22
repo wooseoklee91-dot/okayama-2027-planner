@@ -1,7 +1,16 @@
-export const APP_VERSION = 'v1.24.1';
-export const LAST_UPDATED = '2026-12-20';
+export const APP_VERSION = 'v1.24.2';
+export const LAST_UPDATED = '2026-12-22';
 
 export const RELEASE_NOTES = [
+  {
+    version: 'v1.24.2',
+    date: '2026-12-22',
+    title: '체크리스트 c1·c4 최신 일정 반영 및 Google Doc 동기화',
+    changes: [
+      '체크리스트 c1 정리: 아베스트 무상 취소 서면 승인(12/20) 완료 반영 → [여기어때 전액 환불(1,245,637원) 신청·입금 확인]',
+      '체크리스트 c4 정리: Day 4 메인 변경(v1.24.0) 반영 → 야키니쿠 구리구리야 예약 항목에 [(대안 선택 시만)] 표기',
+    ],
+  },
   {
     version: 'v1.24.1',
     date: '2026-12-20',
