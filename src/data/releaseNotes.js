@@ -1,7 +1,17 @@
-export const APP_VERSION = 'v1.24.2';
-export const LAST_UPDATED = '2026-12-22';
+export const APP_VERSION = 'v1.24.3';
+export const LAST_UPDATED = '2026-12-26';
 
 export const RELEASE_NOTES = [
+  {
+    version: 'v1.24.3',
+    date: '2026-12-26',
+    title: '오카야마 기타·던롭 피크·중고기타 쇼핑 스폿 3곳 추가',
+    changes: [
+      '시마무라 악기 이온몰 오카야마점(5F) 추가: APA 호텔 도보 3분 · 10:00–21:00 · 2026.11.07~ TAX FREE 면세 대응(세전 5,000엔↑) · 짐 던롭 피크(장당 약 100–150엔)·줄·이펙터·신품/중고 기타',
+      '하드오프 오카야마 노다점 추가: Day 4 렌트 동선(도요나리·제비오 차 8–10분 · 무료주차 20대 · 10:00–19:00) · Fender Japan/Yamaha/Ibanez/BOSS 중고 매물',
+      '오타카라 핫켄 오카야마점(오타카라 기타즈) 추가: Day 4 렌트 동선(도요나리·제비오 차 10분 · 10:00–22:00) · Digimart 출품 Gibson·Fender 중고 기타',
+    ],
+  },
   {
     version: 'v1.24.2',
     date: '2026-12-22',
