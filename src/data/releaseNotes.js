@@ -1,7 +1,16 @@
-export const APP_VERSION = 'v1.24.3';
-export const LAST_UPDATED = '2026-12-26';
+export const APP_VERSION = 'v1.24.4';
+export const LAST_UPDATED = '2026-12-29';
 
 export const RELEASE_NOTES = [
+  {
+    version: 'v1.24.4',
+    date: '2026-12-29',
+    title: 'Day 4 렌트카 동선에 Standard Products 하로즈 니시후루마츠 몰점 추가',
+    changes: [
+      '이온몰 오카야마 미입점 확인 → Day 4 렌트카 동선(도요나리·제비오 차 5–8분)에 [Standard Products 하로즈 니시후루마츠 몰점(2F · DAISO·THREEPPY 3브랜드 복합 · 09:00–21:00 · 주차 260대)] 추가',
+      'Day 4 수영 후 쇼핑 카드 altPlaces 및 장소·맛집 탭 반영 (JR 오모토역 도보 5–10분)',
+    ],
+  },
   {
     version: 'v1.24.3',
     date: '2026-12-26',
